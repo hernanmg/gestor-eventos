@@ -9,7 +9,7 @@ import {
   createParte, updateParte, removeParte,
   createGastoTipo, updateGastoTipo, removeGastoTipo,
   listMeses, detalleMes, generarMes, generarMesActual,
-  agregarLineaManual, updateLinea, pagarLinea, removeLinea, descargarComprobante,
+  agregarLineaManual, updateLinea, pagarLinea, removeLinea, descargarComprobante, mensajeMes,
   cerrarMes,
 } from '../controllers/espaciosCompartidos.controller';
 
@@ -51,6 +51,7 @@ espaciosCompartidosRouter.get('/:id/meses',                          asyncHandle
 espaciosCompartidosRouter.get('/:id/meses/:mes/:anio',               asyncHandler(detalleMes));
 espaciosCompartidosRouter.post('/:id/generar-mes',                   asyncHandler(generarMes));
 espaciosCompartidosRouter.post('/:id/meses/:mes/:anio/lineas',       asyncHandler(agregarLineaManual));
+espaciosCompartidosRouter.get('/:id/meses/:mes/:anio/mensaje',       asyncHandler(mensajeMes));
 espaciosCompartidosRouter.post('/:id/meses/:mes/:anio/cerrar',       asyncHandler(cerrarMes));
 
 espaciosCompartidosRouter.put('/lineas/:id',                         asyncHandler(updateLinea));

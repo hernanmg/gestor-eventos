@@ -319,6 +319,7 @@ model Empresa {
   resumenesPago          ResumenPagoSemanal[]
   novedades              Novedad[]
   tiposNovedad           TipoNovedad[]
+  bitacorasArmado        BitacoraArmado[]
   eventosEmpleadoMes     EventoEmpleadoMes[]
   entregasUniforme       EntregaUniforme[]
   siniestrosVehiculo     SiniestroVehiculo[]
@@ -508,6 +509,7 @@ model Evento {
   branding               BrandingEvento[]
   compras                CompraEvento[]
   novedades              Novedad[]
+  bitacorasArmado        BitacoraArmado[]
 }
 
 // ─── RUBROS (categorías configurables de egresos/ingresos) ───────────────────
@@ -2164,6 +2166,10 @@ model AsignacionDiaria {
   // Al cerrar el parte → crear Jornada automáticamente
   jornada_id       Int?                   @unique
   jornada          Jornada?               @relation(fields: [jornada_id], references: [id])
+  // Aviso de la tarea a la persona (WhatsApp desde "Avisar tareas"): cuándo y
+  // con qué texto. Si el texto de hoy difiere, la tarea cambió después del aviso.
+  avisado_at       DateTime?
+  avisado_texto    String?
   // audit
   created_at       DateTime               @default(now())
   updated_at       DateTime               @updatedAt
@@ -3580,7 +3586,9 @@ model ParteEspacio {
   cuenta_corriente_id Int?
   cuenta_corriente    CuentaCorriente?  @relation(fields: [cuenta_corriente_id], references: [id])
 
-  repartos RepartoLineaGasto[]
+  repartos      RepartoLineaGasto[]
+  // Gastos comunes que esta parte ya pagó de su bolsillo (ej. Enjoy la limpieza)
+  lineasPagadas LineaGastoEspacio[] @relation("LineaPagadaPorParte")
 
   @@unique([espacio_id, nombre])
 }
@@ -3598,6 +3606,11 @@ model GastoTipoEspacio {
   es_fijo         Boolean           @default(true)
   created_at      DateTime          @default(now())
   updated_at      DateTime          @updatedAt
+
+  // Gasto común (seguridad electrónica, limpieza fija): partes iguales y,
+  // opcional, la parte que lo paga siempre. Se copia a la línea de cada mes.
+  partes_iguales      Boolean @default(false)
+  pagado_por_parte_id Int?
 
   lineas LineaGastoEspacio[]
 }
@@ -3631,25 +3644,32 @@ enum EstadoLineaGasto {
 // Línea individual de gasto del mes — generada sola desde GastoTipoEspacio o
 // cargada a mano (gasto variable, gasto_tipo_id null).
 model LineaGastoEspacio {
-  id                 Int               @id @default(autoincrement())
-  gasto_mes_id       Int
-  gasto_mes          GastoMesEspacio   @relation(fields: [gasto_mes_id], references: [id])
-  gasto_tipo_id      Int?
-  gasto_tipo         GastoTipoEspacio? @relation(fields: [gasto_tipo_id], references: [id])
-  nombre             String // descripción del gasto
-  monto_real         Decimal           @db.Decimal(12, 2)
-  fecha_vencimiento  DateTime?
-  estado             EstadoLineaGasto  @default(PENDIENTE)
-  fecha_pago         DateTime?
+  id                  Int               @id @default(autoincrement())
+  gasto_mes_id        Int
+  gasto_mes           GastoMesEspacio   @relation(fields: [gasto_mes_id], references: [id])
+  gasto_tipo_id       Int?
+  gasto_tipo          GastoTipoEspacio? @relation(fields: [gasto_tipo_id], references: [id])
+  nombre              String // descripción del gasto
+  monto_real          Decimal           @db.Decimal(12, 2)
+  fecha_vencimiento   DateTime?
+  estado              EstadoLineaGasto  @default(PENDIENTE)
+  fecha_pago          DateTime?
   // Comprobante adjunto — mismo patrón que Factura.pdf_data (bytes en DB, sin storage externo)
-  comprobante_data   Bytes?
-  comprobante_nombre String?
-  comprobante_mime   String?
-  notas              String?
-  created_at         DateTime          @default(now())
-  updated_at         DateTime          @updatedAt
-  deleted_at         DateTime?
-  created_by         Int?
+  comprobante_data    Bytes?
+  comprobante_nombre  String?
+  comprobante_mime    String?
+  notas               String?
+  // Gastos comunes del coworking (planilla AJUSTES de Mayra): limpieza,
+  // seguridad, insumos… se reparten en partes iguales (no por el % del
+  // espacio) y los suele pagar una de las partes, a la que después se le
+  // descuenta lo que puso ("APORTADO").
+  partes_iguales      Boolean           @default(false)
+  pagado_por_parte_id Int?
+  pagado_por_parte    ParteEspacio?     @relation("LineaPagadaPorParte", fields: [pagado_por_parte_id], references: [id])
+  created_at          DateTime          @default(now())
+  updated_at          DateTime          @updatedAt
+  deleted_at          DateTime?
+  created_by          Int?
 
   // Reparto calculado por parte (snapshot al momento de generar/editar la línea)
   repartos RepartoLineaGasto[]
@@ -4628,6 +4648,49 @@ model AdjuntoNovedad {
   deleted_at DateTime?
 
   @@index([novedad_id])
+}
+
+// ─── BITÁCORA DEL ARMADO ─────────────────────────────────────────────────────
+// Qué se armó cada día del evento (relevamiento de Flor: "mandan que hoy
+// armaron el piso, el techo"), con fotos — hoy sale de los grupos de WhatsApp
+// de cada evento. Puede haber más de un parte por día (lo carga cada
+// coordinador). La fase (montaje/evento/desmontaje) no se guarda: se calcula
+// con las fechas del evento (lib/fasesEvento), así no queda vieja si se mueven.
+model BitacoraArmado {
+  id            Int                  @id @default(autoincrement())
+  empresa_id    Int
+  empresa       Empresa              @relation(fields: [empresa_id], references: [id])
+  evento_id     Int
+  evento        Evento               @relation(fields: [evento_id], references: [id])
+  fecha         DateTime // calendario puro (medianoche UTC)
+  avance        String // qué se armó ese día
+  pendiente     String? // qué quedó para el día siguiente
+  observaciones String? // clima, demoras, cambios del plano
+  reportado_por String? // quién lo mandó desde el evento, si no es quien lo carga
+  fotos         FotoBitacoraArmado[]
+  created_at    DateTime             @default(now())
+  updated_at    DateTime             @updatedAt
+  deleted_at    DateTime?
+  created_by    Int?
+  updated_by    Int?
+
+  @@index([evento_id, fecha])
+  @@index([empresa_id, fecha])
+}
+
+model FotoBitacoraArmado {
+  id          Int            @id @default(autoincrement())
+  bitacora_id Int
+  bitacora    BitacoraArmado @relation(fields: [bitacora_id], references: [id])
+  nombre      String
+  mime        String
+  tamanio     Int
+  data        Bytes
+  created_at  DateTime       @default(now())
+  created_by  Int?
+  deleted_at  DateTime?
+
+  @@index([bitacora_id])
 }
 
 // ─── AGENDA DE PAGOS FIJOS ───────────────────────────────────────────────────

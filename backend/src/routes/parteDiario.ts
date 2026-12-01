@@ -6,7 +6,7 @@ import { asyncHandler } from '../lib/asyncHandler';
 import {
   listPartes, getParteDiario, crearParte, updateParte,
   addAsignacion, updateAsignacion, deleteAsignacion,
-  cerrarParte, exportarParte,
+  cerrarParte, exportarParte, marcarAvisado,
 } from '../controllers/parteDiario.controller';
 
 const router = Router();
@@ -22,6 +22,7 @@ router.put('/:id',                    requireRole('OPERADOR'), asyncHandler(upda
 router.post('/:id/asignaciones',      requireRole('OPERADOR'), asyncHandler(addAsignacion));
 router.put('/:id/asignaciones/:asignacionId',    requireRole('OPERADOR'), asyncHandler(updateAsignacion));
 router.delete('/:id/asignaciones/:asignacionId', requireRole('OPERADOR'), asyncHandler(deleteAsignacion));
+router.patch('/:id/asignaciones/:asignacionId/avisado', requireRole('OPERADOR'), asyncHandler(marcarAvisado));
 router.patch('/:id/cerrar',  requireRole('OPERADOR'), asyncHandler(cerrarParte));
 router.get('/:id/exportar',  asyncHandler(exportarParte));
 

@@ -2,7 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '@/lib/api';
 import type {
   EspacioCompartido, ParteEspacio, GastoTipoEspacio,
-  GastoMesEspacioResumen, GastoMesEspacio, LineaGastoEspacio,
+  GastoMesEspacioResumen, GastoMesEspacio, LineaGastoEspacio, MensajeMesEspacio,
 } from '@/types';
 
 const KEY = ['espacios-compartidos'] as const;
@@ -134,6 +134,8 @@ export interface GastoTipoInput {
   monto_estimado:  number;
   dia_vencimiento?: number | null;
   es_fijo?:        boolean;
+  partes_iguales?:      boolean;
+  pagado_por_parte_id?: number | null;
 }
 
 export function useCreateGastoTipo(espacioId: number) {
@@ -193,6 +195,16 @@ export interface LineaManualInput {
   nombre:            string;
   monto_real:        number;
   fecha_vencimiento?: string | null;
+  partes_iguales?:      boolean;
+  pagado_por_parte_id?: number | null;
+}
+
+export function useMensajeMes(espacioId: number, mes: number, anio: number, enabled: boolean) {
+  return useQuery({
+    queryKey: [...KEY, espacioId, 'mensaje', mes, anio],
+    queryFn:  () => api.get<MensajeMesEspacio | null>(`/espacios-compartidos/${espacioId}/meses/${mes}/${anio}/mensaje`).then(r => r.data),
+    enabled,
+  });
 }
 
 export function useAgregarLineaManual(espacioId: number, mes: number, anio: number) {

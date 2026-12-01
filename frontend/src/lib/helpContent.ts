@@ -284,7 +284,7 @@ const help: Record<string, HelpContent> = {
     secciones: [
       {
         titulo: 'Pestañas disponibles',
-        contenido: 'Resumen, Ficha, Producción, Egresos (por rubro), Ingresos, Caja, Stock, Comidas, Facturas a Pagar, Facturas a Cobrar, Auditoría. Los eventos en modalidad centro de costos muestran la pestaña Centro de costos en lugar de Egresos, Ingresos, Caja, Conciliatoria y Echeqs. Los de DOS57 en modalidad operativa muestran Operación y Costo real, y no muestran Ingresos, Conciliatoria ni Echeqs. Para eventos informales: Resumen, Caja, Stock, Comidas.',
+        contenido: 'Resumen, Ficha, Producción, Egresos (por rubro), Ingresos, Caja, Stock, Comidas, Facturas a Pagar, Facturas a Cobrar, Auditoría. Los eventos en modalidad centro de costos muestran la pestaña Centro de costos en lugar de Egresos, Ingresos, Caja, Conciliatoria y Echeqs. Los de DOS57 en modalidad operativa muestran Operación, Bitácora y Costo real, y no muestran Ingresos, Conciliatoria ni Echeqs. Para eventos informales: Resumen, Caja, Stock, Comidas.',
       },
       {
         titulo: 'Centro de costos o flujo de caja completo',
@@ -301,6 +301,10 @@ const help: Record<string, HelpContent> = {
       {
         titulo: 'Operación (DOS57)',
         contenido: 'En los eventos de DOS57 en modalidad operativa, la pestaña Operación arma el evento desde los rubros elegidos. Arriba están las fases (viaje, montaje, evento, desmontaje y regreso), que salen de las fechas del evento y de los días de montaje y desmontaje: si faltan, cargalos en Editar evento.\nCada rubro muestra su material (lo asignado desde el stock propio y el proveedor, que se carga en la Ficha) y sus tareas. "Cargar tareas tipo" agrega la lista de base del rubro, cada tarea en el primer día de su fase, sin repetir las que ya están; "Tareas tipo" permite ajustar esa lista para todos los eventos. Hacé clic en el círculo de una tarea para pasarla de pendiente a en curso y a hecha.\nLa cuadrilla sale del Parte diario: cada persona asignada al evento con sus días por fase, agrupada por categoría. Lo marcado "plan." son días asignados en un parte que todavía no se cerró. "Exportar cuadrilla" baja la hoja con el formato de STAFF COSTS. Al final están los remitos del evento con lo que salió.',
+      },
+      {
+        titulo: 'Bitácora del armado (DOS57)',
+        contenido: 'La pestaña Bitácora reemplaza lo que llega por el grupo de WhatsApp de cada evento: qué se armó cada día, con fotos. Muestra un día por tarjeta, del primer día de montaje al último de desmontaje ("Montaje 2/3", "Evento", "Desmontaje 1/2"), con las tareas del cronograma de ese día, cuánta gente había (sale del Parte diario y las jornadas) y los partes cargados.\n"Parte" carga lo que se armó, lo que quedó pendiente para el día siguiente, observaciones (clima, demoras, cambios del plano) y fotos: desde el celular se sacan en el momento y se achican solas. Puede haber más de un parte por día. Desde la tarjeta también se marcan las tareas como hechas.\nLos días de armado que ya pasaron sin parte salen en rojo. "Copiar" deja el resumen del día listo para pegar en WhatsApp. Si algo salió mal (rotura, faltante, accidente), cargalo además como novedad, así le llega el aviso a quien corresponde.',
       },
       {
         titulo: 'Costo real (DOS57)',
@@ -625,6 +629,26 @@ const help: Record<string, HelpContent> = {
           '. Los pagos fijos pendientes también aparecen en el Calendario.',
         ],
         veTambien: [{ texto: 'Calendario', ruta: '/calendario' }, { texto: 'Cheques', ruta: '/cheques' }],
+      },
+    ],
+  },
+
+  // ── Espacios compartidos ────────────────────────────────────────────────────
+  '/espacios-compartidos': {
+    titulo: 'Espacios compartidos',
+    descripcion: 'Los gastos de los lugares que se comparten con otras empresas (el coworking de Alta Córdoba, el depósito de Polo con Jiménez): se cargan una sola vez por mes y se reparten solos según el porcentaje de cada uno.',
+    secciones: [
+      {
+        titulo: 'Configuración',
+        contenido: 'Las partes, con el porcentaje que paga cada una (tienen que sumar 100%), y los tipos de gasto fijo (alquiler, municipalidad, servicios) con su monto estimado y el día en que vencen. Cada mes se generan solos; el monto real se corrige en cada gasto.',
+      },
+      {
+        titulo: 'Gastos comunes',
+        contenido: 'La limpieza, la seguridad o los insumos no se reparten por porcentaje sino en partes iguales, y casi siempre los paga una de las partes (por ejemplo, Enjoy). Al cargar el gasto, marcá "Gasto común" y elegí quién lo pagó: se reparte en partes iguales y a esa parte se le descuenta lo que puso. Si es un gasto de todos los meses, marcalo así en el tipo de gasto y sale solo.',
+      },
+      {
+        titulo: 'Mensaje para el grupo',
+        contenido: '"Mensaje para el grupo" arma el mensaje de fin de mes: los gastos con su total, los comunes, y lo que le toca pagar a cada uno (su porcentaje, más su parte de los comunes, menos lo que ya pagó). Se puede retocar antes de copiarlo y pegarlo en WhatsApp.',
       },
     ],
   },
@@ -1203,6 +1227,10 @@ const help: Record<string, HelpContent> = {
       {
         titulo: 'Hora de salida "***"',
         contenido: 'Si alguien se queda más tiempo por su propia voluntad, no marques "Hora fija": esa hora no se usa para calcular horas trabajadas.',
+      },
+      {
+        titulo: 'Avisar tareas',
+        contenido: 'En lugar de mandar la captura del parte al grupo, "Avisar tareas" arma el mensaje de cada persona: hora de ingreso, lugar, tarea, evento, vehículo y con quién va. "WhatsApp" lo abre en el WhatsApp de quien está avisando, ya escrito y con el número del legajo: sólo hay que tocar enviar. "Avisar a…" va abriendo de a una las personas que faltan.\nQueda marcado a quién se le avisó y a qué hora. Si después le cambiás la tarea, aparece "Cambió después del aviso" para volver a mandárselo. Quien no tiene celular en el legajo sale marcado: se carga en RRHH → Empleados. Para los grupos (por ejemplo, el de los chicos de otras provincias) está "copiar en texto", todo el parte o por sección. Quien entra al sistema como jornalero ve sólo su tarea del día en Parte diario.',
       },
     ],
     links: [

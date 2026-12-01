@@ -1,7 +1,7 @@
 # Estado del sistema — Enjoy · DOS57
 
 > Fuente única del avance por pilar. Se actualiza al cerrar cada funcionalidad y se toma una foto mensual en `docs/avance/AAAA-MM.md`.
-> Última actualización: 2026-11-25 · Material Layher cruzado con otras empresas (alquileres, préstamos, compras y ventas) que se resta o se suma a lo disponible, con su alquiler en euros e importación del cuadro de cruce · Seguro de accidentes personales por evento o viaje: lista de quién va y altas "del … al …" para el productor · 2026-11-24: Pagos semanales también en Enjoy (los arma Male) · Neumáticos y baterías por vehículo, con aviso de rotación por km · Combustible pagado de la caja atado al vehículo y al evento · Tareas de los eventos en el Calendario · Agenda de pagos fijos del mes · Cheques recibidos de clientes ligados a la factura, con aviso para custodia o depósito · Proveedor habitual y costo estimado por rubro, sugeridos en la Ficha · 2026-11-23: Comparativo de presupuestos de proveedores, que se convierte en la orden de compra · Lo que llega de una orden de compra se suma al stock · Ficha del proveedor con lo que se le debe, sus facturas, pagos y órdenes · 2026-11-20: Órdenes de pago a proveedores con revisión, autorización y PDF · Importador de comprobantes emitidos de AFIP (facturas de venta con sus cobros) · Órdenes de compra a proveedores con PDF, recepción y cotejo con la factura · Seguro del personal (ART y AP: quién está cubierto, altas y bajas, pedido al productor) e importador del cuadro de seguros de Mayra con las cuotas mes a mes · Sueldos: vacaciones, aguinaldo y extras por separado, aguinaldo calculado, premios de Matías por un tiempo y cierre en efectivo y transferencia · 2026-11-19: Cheques de la empresa por banco con el aviso de los jueves e importador de la planilla de Galicia; calendario con montaje y desmontaje, cumpleaños, SGR, gastos de espacios, siniestros del personal y excedente de horas · 2026-11-18: Respuestas de Mayra (antigüedad, premio de producción 1 o 2, bancos) y reunión con Male: importador de horas contra la planilla real, liquidaciones con fecha de pago, pedido de transferencias y pago con comprobante · 2026-11-17: Importador de la planilla de centro de costos y guía de carga de datos de Enjoy en la Ayuda · 2026-11-13: Libro de novedades; respuesta de Male sobre el resumen del evento en Enjoy · 2026-11-12: respuestas de Andrea y Male a las preguntas del informe de noviembre; resumen semanal de pagos con aprobación por línea (10 de 12 pilares relevados; Marketing y Comunicación quedan pendientes con Vicky)
+> Última actualización: 2026-12-01 · Bitácora diaria del armado en cada evento de DOS57 (qué se armó cada día, con fotos, tareas y cuadrilla) · Aviso de la tarea del día a cada persona por WhatsApp desde el Parte diario · Mensaje de fin de mes del coworking con los gastos comunes y lo que ya puso cada uno · Procedimiento de backup y prueba de restauración · 2026-11-25: Material Layher cruzado con otras empresas (alquileres, préstamos, compras y ventas) que se resta o se suma a lo disponible, con su alquiler en euros e importación del cuadro de cruce · Seguro de accidentes personales por evento o viaje: lista de quién va y altas "del … al …" para el productor · 2026-11-24: Pagos semanales también en Enjoy (los arma Male) · Neumáticos y baterías por vehículo, con aviso de rotación por km · Combustible pagado de la caja atado al vehículo y al evento · Tareas de los eventos en el Calendario · Agenda de pagos fijos del mes · Cheques recibidos de clientes ligados a la factura, con aviso para custodia o depósito · Proveedor habitual y costo estimado por rubro, sugeridos en la Ficha · 2026-11-23: Comparativo de presupuestos de proveedores, que se convierte en la orden de compra · Lo que llega de una orden de compra se suma al stock · Ficha del proveedor con lo que se le debe, sus facturas, pagos y órdenes · 2026-11-20: Órdenes de pago a proveedores con revisión, autorización y PDF · Importador de comprobantes emitidos de AFIP (facturas de venta con sus cobros) · Órdenes de compra a proveedores con PDF, recepción y cotejo con la factura · Seguro del personal (ART y AP: quién está cubierto, altas y bajas, pedido al productor) e importador del cuadro de seguros de Mayra con las cuotas mes a mes · Sueldos: vacaciones, aguinaldo y extras por separado, aguinaldo calculado, premios de Matías por un tiempo y cierre en efectivo y transferencia · 2026-11-19: Cheques de la empresa por banco con el aviso de los jueves e importador de la planilla de Galicia; calendario con montaje y desmontaje, cumpleaños, SGR, gastos de espacios, siniestros del personal y excedente de horas · 2026-11-18: Respuestas de Mayra (antigüedad, premio de producción 1 o 2, bancos) y reunión con Male: importador de horas contra la planilla real, liquidaciones con fecha de pago, pedido de transferencias y pago con comprobante · 2026-11-17: Importador de la planilla de centro de costos y guía de carga de datos de Enjoy en la Ayuda · 2026-11-13: Libro de novedades; respuesta de Male sobre el resumen del evento en Enjoy · 2026-11-12: respuestas de Andrea y Male a las preguntas del informe de noviembre; resumen semanal de pagos con aprobación por línea (10 de 12 pilares relevados; Marketing y Comunicación quedan pendientes con Vicky)
 
 ## Cómo se lee
 
@@ -22,16 +22,16 @@
 
 | # | Pilar | Responsables | DOS57 | Enjoy |
 |---|---|---|---|---|
-| 01 | RRHH | Mayra (ambas) · Andrea, Lorena, Jazmín, Santi (DOS57) · Male, Daniel (Enjoy) | 92% | 90% |
+| 01 | RRHH | Mayra (ambas) · Andrea, Lorena, Jazmín, Santi (DOS57) · Male, Daniel (Enjoy) | 95% | 90% |
 | 02 | Finanzas | Mayra (ambas) · Andrea, Santi y Nico (DOS57) · Male, Chino (Enjoy) | 93% | 91% |
-| 03 | Administración | Mayra, Matías · Andrea, Florencia (DOS57) · Chino, Male, Vicky (Enjoy) | 87% | 83% |
+| 03 | Administración | Mayra, Matías · Andrea, Florencia (DOS57) · Chino, Male, Vicky (Enjoy) | 88% | 84% |
 | 04 | Proveedores | Mayra (ambas) · Andrea, Santi y Nico (DOS57) · Male, Nico (Enjoy) | 97% | 97% |
 | 05 | Depósito | Sergio (Pollo), Verónica, Jazmín (DOS57) · Daniel (Enjoy) | 86%* | 86% |
 | 06 | Logística | Florencia, Lorena, Santi y Nico, Jazmín (DOS57) · Daniel, Chino, Male (Enjoy) | 94% | 82% |
 | 07 | Seguros | Lorena, Andrea, Mayra (DOS57) · Mayra (Enjoy) | 94% | 63% |
 | 08 | Marketing | Vicky | pendiente de relevar | |
 | 09 | Comunicación | Vicky | pendiente de relevar | |
-| 10 | Novedades | Santi (flota), Florencia (eventos), todos | 75% | 75% |
+| 10 | Novedades | Santi (flota), Florencia (eventos), todos | 92% | 75% |
 | 11 | Varios y módulos auxiliares | Matías (administrador del sistema) | 90% | 90% |
 | 12 | Calendario transversal *(nuevo)* | todos | 100% | 100% |
 
@@ -39,7 +39,7 @@
 
 ## 01 · RRHH
 
-**DOS57: 92% construido (27,5 de 30) · Enjoy: 90% construido (18 de 20) · En uso: 0%, arranca con la prueba en producción**
+**DOS57: 95% construido (28,5 de 30) · Enjoy: 90% construido (18 de 20) · En uso: 0%, arranca con la prueba en producción**
 
 Responsables: Mayra cierra sueldos de las dos empresas. En DOS57 la alimentan Lorena (presentismo, padrón, siniestros, uniformes), Andrea (jornaleros, adelantos, gastos del mes), Jazmín (parte diario) y Santi. En Enjoy: Male (jornaleros) y Daniel (personal técnico).
 
@@ -92,7 +92,7 @@ Se conecta con: Depósito (parte diario y pañol cargan horas a la gente que est
 | 26 | Uniformes: stock por talle con mínimo, entregas por persona, importadores | ✅ | ⬜ | 2026_STOCK Uniformes · Entregas 2024 (Lorena) | Uniformes · Enjoy espera la planilla de Daniel |
 | 27 | Multas que se descuentan al empleado | ✅ | — | Relevamiento Lorena | Flota → Multas |
 | 28 | Carnets de conducir con vencimiento | ✅ | — | Relevamiento Lorena | Flota → Carnets |
-| 29 | Mandarle a cada persona su tarea del día (aviso en el sistema o por WhatsApp), en lugar de la captura que Jazmín manda al grupo | ⬜ | — | Relevamiento Jazmín | El parte diario existe, falta el envío |
+| 29 | Mandarle a cada persona su tarea del día (aviso en el sistema o por WhatsApp), en lugar de la captura que Jazmín manda al grupo | ✅ | — | Relevamiento Jazmín | Parte diario → Avisar tareas: el mensaje de cada persona (ingreso, lugar, tarea, evento, vehículo y con quién va) se abre en WhatsApp con el celular del legajo; queda anotado a quién se le avisó y a quién le cambió la tarea después. El parte también se copia en texto para los grupos. Quien entra como jornalero ve sólo su tarea |
 
 ### Lo que agregó la entrevista de Mayra
 
@@ -197,7 +197,7 @@ La especificación de Enjoy (§44) las deja fuera de la primera etapa: conciliac
 
 ## 03 · Administración
 
-**DOS57: 87% construido (16,5 de 19) · Enjoy: 83% construido (15 de 18) · En uso: 0%**
+**DOS57: 88% construido (17,5 de 20) · Enjoy: 84% construido (16 de 19) · En uso: 0%**
 
 Responsables: Mayra (ambas empresas), Matías. En DOS57, Andrea y Florencia (costo real). En Enjoy, Chino, Male y Vicky.
 
@@ -242,6 +242,7 @@ No se cuentan acá: auditoría de cambios y repositorio de archivos (Varios), ca
 | 19 | Exportar el evento a Excel y PDF | 🟡 | 🟡 | Backlog F3 | Excel funciona; el PDF depende de Chromium en Render (ver RRHH, punto 23) |
 | 20 | Reportes generales exportables: resultado anual, gastos por proveedor y por rubro, ingresos, sponsors | 🟡 | 🟡 | Especificación §40 · Backlog F3 | Hay reportes por módulo, falta el centro de reportes |
 | 21 | Espacios compartidos (coworking de Alta Córdoba, depósito de Polo con Jiménez): gastos del mes cargados una sola vez y repartidos por porcentaje entre empresas | ✅ | ✅ | COWORKING · Planilla Nave 15 - Polo Sociedad Jimenez · Entrevista Mayra | Espacios Compartidos |
+| 22 | Mensaje de fin de mes para el grupo del coworking: gastos del mes, gastos comunes (limpieza, seguridad) en partes iguales, lo que cada uno ya puso y lo que le toca pagar | ✅ | ✅ | Entrevista Mayra · Numeros Coworking 2026 (hoja AJUSTES) | Espacios Compartidos → Mensaje para el grupo; cada gasto se marca como común y con quién lo pagó |
 
 ### Para definir con el cliente
 
@@ -250,7 +251,7 @@ No se cuentan acá: auditoría de cambios y repositorio de archivos (Varios), ca
 - **Préstamos entre eventos** (punto 14): ¿se siguen usando? ¿Quién los aprueba?
 - **Reportes** (punto 20): ¿cuáles mira Matías todos los meses? Conviene empezar por esos.
 - **Ingresos que no son eventos** (por ejemplo, la publicidad de Enjoy en el aeropuerto: carteles por sector, facturación y de qué caja se paga): ¿se llevan como facturas a cobrar sin evento o tienen pantalla propia?
-- **Mensaje del coworking:** Mayra arma a mano el mensaje con los gastos del mes para el grupo. ¿Alcanza con que el sistema lo genere listo para copiar?
+- **Gastos comunes del coworking** (punto 22): en la planilla se reparten en partes iguales entre las tres empresas, aunque el resto de los gastos va 40/35/25. ¿Es siempre así? El sistema calcula al centavo cada gasto, así que el total de cada empresa puede diferir en uno o dos centavos del de la planilla.
 
 ---
 
@@ -462,7 +463,7 @@ Se conecta con: RRHH (cada empleado y su cobertura), Logística (control de sali
 
 ## 10 · Novedades
 
-**DOS57: 75% construido (4,5 de 6) · Enjoy: 75% construido (4,5 de 6) · En uso: 0%**
+**DOS57: 92% construido (5,5 de 6) · Enjoy: 75% construido (4,5 de 6) · En uso: 0%**
 
 Qué es: el registro de lo que pasa y hay que dejar asentado en cada evento y en la operación. Por ejemplo, un choque, un accidente, una rotura, un faltante o un problema con un proveedor. Hoy esto viaja por los grupos de WhatsApp y se pierde.
 
@@ -476,7 +477,7 @@ Se conecta con: Seguros (un siniestro es una novedad), Logística (roturas y pen
 |---|---|---|---|---|---|
 | 1 | Libro de novedades general, ligado al evento o al vehículo cuando corresponde: qué pasó, cuándo, quién, tipo (flota, material, personal, proveedor…), gravedad, fotos, resolución y estado | ✅ | ✅ | Pedido del cliente (Kick-off, pilar 10) · Respuesta de Male (nov 2026) | Novedades · se carga desde el celular, con foto |
 | 2 | Novedades de la flota: pendientes de reparación con resolución y estado | ✅ | ✅ | NOVEDADES Y PENDIENTES PARQUE AUTOMOTOR, hoja NOVEDADES IMPORTANTE (Santi) | Novedades de tipo Flota, ligadas al vehículo, con estado y resolución; lo que entra al taller sigue en Flota → Taller |
-| 3 | Bitácora diaria del armado (qué se armó cada día, con fotos), que hoy sale de los grupos de WhatsApp | ⬜ | ❓ | Carpeta del evento (Flor) | — |
+| 3 | Bitácora diaria del armado (qué se armó cada día, con fotos), que hoy sale de los grupos de WhatsApp | ✅ | ❓ | Carpeta del evento (Flor) | Evento → Bitácora: un día por tarjeta del montaje al desarme, con las tareas del cronograma, la cuadrilla del día y los partes (qué se armó, qué quedó pendiente, observaciones y fotos). Los días ya pasados sin parte salen en rojo; el resumen del día se copia para WhatsApp |
 | 4 | Siniestros de vehículos y del personal ligados al evento donde ocurrieron | 🟡 | 🟡 | Relevamiento Lorena | Los siniestros existen, pero no se los liga a un evento |
 | 5 | Aviso inmediato a quien corresponde cuando se carga una novedad grave | ✅ | ✅ | — | Campanita: las altas y críticas le llegan al administrador general y a quienes se elijan para cada tipo; el responsable recibe las suyas |
 | 6 | Novedades a la vista en una pantalla general (filtrada por tipo y ordenada por gravedad), en el resumen del evento y en el calendario | ✅ | ✅ | Respuesta de Male (nov 2026) | Novedades · Evento → Novedades (y aviso en Resumen) · Calendario |
@@ -511,7 +512,7 @@ Qué es: lo que sostiene a todos los pilares: acceso, permisos, configuración, 
 ### Tareas de infraestructura que afectan a varios pilares (no cuentan para el %)
 
 - **PDF en Render:** el servidor no trae Chromium, así que los PDF de recibos, remitos, tarjeta y exportaciones dan error en producción. Cuando se resuelva, mejoran RRHH, Administración, Logística y Finanzas.
-- **Backups y restauración:** probar que un backup se restaura antes de cargar datos reales (ver `Preparacion_Prueba_Produccion.docx`).
+- **Backups y restauración:** el procedimiento está listo y probado con la base local: se hace el backup, se restaura en una base aparte y se compara tabla por tabla. Falta repetirlo con la base de producción cuando esté creada, antes de cargar datos reales.
 
 ### Para definir con el cliente
 

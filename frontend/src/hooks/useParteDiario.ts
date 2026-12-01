@@ -127,6 +127,16 @@ export function useUpdateAsignacion(fecha: string) {
   });
 }
 
+// Marca (o desmarca con texto null) que a la persona se le mandó su tarea
+export function useMarcarAvisado(fecha: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ parteId, id, texto }: { parteId: number; id: number; texto: string | null }) =>
+      api.patch<AsignacionDiaria>(`/parte-diario/${parteId}/asignaciones/${id}/avisado`, { texto }).then(r => r.data),
+    onSuccess: () => qc.invalidateQueries({ queryKey: parteKey(fecha) }),
+  });
+}
+
 export function useDeleteAsignacion(fecha: string) {
   const qc = useQueryClient();
   return useMutation({

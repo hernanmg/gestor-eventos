@@ -47,10 +47,12 @@ export function EstadoBadge({ estado }: { estado: EstadoNovedad }) {
 
 // Las fotos se piden con axios (cookie de sesión) y se muestran como blob: así
 // funcionan aunque el navegador bloquee cookies de terceros en <img src>.
-export function useBlobAdjunto(id: number, enabled = true) {
+// `ruta` permite usarlo con otros adjuntos (ej. las fotos de la bitácora del armado).
+export function useBlobAdjunto(id: number, enabled = true, ruta?: string) {
+  const path = ruta ?? `/novedades/adjuntos/${id}`;
   const q = useQuery({
-    queryKey:  ['novedades', 'adjunto', id],
-    queryFn:   () => api.get(`/novedades/adjuntos/${id}`, { responseType: 'blob' }).then(r => r.data as Blob),
+    queryKey:  ['adjunto-blob', path],
+    queryFn:   () => api.get(path, { responseType: 'blob' }).then(r => r.data as Blob),
     staleTime: Infinity,
     enabled,
   });
@@ -64,9 +66,9 @@ export function useBlobAdjunto(id: number, enabled = true) {
   return { url, blob: q.data ?? null, isLoading: q.isLoading };
 }
 
-export function Miniatura({ id, mime, nombre, className, onClick }: { id: number; mime: string; nombre: string; className?: string; onClick?: () => void }) {
+export function Miniatura({ id, mime, nombre, className, onClick, ruta }: { id: number; mime: string; nombre: string; className?: string; onClick?: () => void; ruta?: string }) {
   const esImagen = mime.startsWith('image/');
-  const { url } = useBlobAdjunto(id, esImagen);
+  const { url } = useBlobAdjunto(id, esImagen, ruta);
   const contenido = esImagen
     ? (url ? <img src={url} alt={nombre} className="h-full w-full object-cover" /> : <span className="block h-full w-full animate-pulse" />)
     : <span className="flex h-full w-full flex-col items-center justify-center gap-1 p-1 text-[10px] text-muted-foreground"><FileText size={18} />PDF</span>;

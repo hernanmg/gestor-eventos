@@ -6,6 +6,7 @@ Scripts de trabajo que no forman parte del sistema: los que arman documentos, lo
 |---|---|---|
 | `informes/` | Generadores de los informes para el cliente (Word), uno por mes: `informe_AAAA-MM.js` | Sí |
 | `documentos/` | Generadores de otros documentos Word: plan de desarrollo (→ raíz), preparación de la prueba en producción (→ `docs/`), relevamiento DOS57 de Florencia y Lorena (→ `docs/dos57/`). Al correrlos, pisan el `.docx` de salida | Sí |
+| `backup/` | Backup de la base (`backup.js`) y prueba de que se restaura (`probar-restauracion.js`), local o de Render. Ver `docs/BACKUPS.md` | Sí |
 | `tmp/` | Scripts de un solo uso y sus salidas: recorridos con Playwright, conteos en la base, listados de hojas de Excel, capturas, PDF de control | No (`.gitignore`) |
 
 Cuando un script de `tmp/` se vuelve útil más de una vez, se pasa a una carpeta versionada con un nombre claro y un comentario de uso arriba.

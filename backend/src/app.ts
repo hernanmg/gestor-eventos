@@ -64,6 +64,7 @@ import tarjetaCorporativaRouter from './routes/tarjetaCorporativa';
 import excedenteHorasRouter from './routes/excedenteHoras';
 import resumenPagosRouter from './routes/resumenPagos';
 import novedadesRouter from './routes/novedades';
+import bitacoraArmadoRouter from './routes/bitacoraArmado';
 
 const app = express();
 
@@ -138,6 +139,7 @@ app.use('/api/extras-evento',      extrasEventoRouter);
 app.use('/api/eventos/:id/costo-real', costoRealEventoRouter);
 app.use('/api/costo-real',         costoRealRouter);
 app.use('/api/eventos/:id/operacion', operacionEventoRouter);
+app.use('/api/eventos/:id/bitacora',  bitacoraArmadoRouter);
 app.use('/api/operacion',          operacionRouter);
 app.use('/api/rubros-evento',     rubrosEventoRouter);
 app.use('/api/pedido-items',      pedidoItemsRouter);

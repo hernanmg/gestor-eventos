@@ -9,7 +9,7 @@ import { generateParteDiarioExcel } from '../lib/parteDiarioExporter';
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
 const ASIGNACION_INCLUDE = {
-  empleado: { select: { id: true, nombre: true, apellido: true, apodo: true } },
+  empleado: { select: { id: true, nombre: true, apellido: true, apodo: true, telefono: true } },
   camion:   { select: { id: true, codigo: true, descripcion: true } },
   evento:   { select: { id: true, nombre: true } },
 };
@@ -462,4 +462,40 @@ export async function exportarParte(req: Request, res: Response) {
     'Content-Length':      String(buffer.length),
   });
   res.end(buffer);
+}
+
+// PATCH /api/parte-diario/:id/asignaciones/:asignacionId/avisado
+// Marca que a la persona se le mandó su tarea (desde "Avisar tareas": WhatsApp
+// o copiar). Guarda el texto mandado: si después cambia la asignación, el
+// frontend lo compara y avisa que hay que volver a mandarlo. { texto: null }
+// desmarca. Se permite con el parte cerrado: no toca la asignación.
+const avisadoSchema = z.object({ texto: z.string().max(4000).nullable() });
+
+export async function marcarAvisado(req: Request, res: Response) {
+  const parteId      = Number(req.params.id);
+  const asignacionId = Number(req.params.asignacionId);
+  const parte = await prisma.parteDiario.findFirst({ where: { id: parteId, deleted_at: null, ...withTenant(req.empresaId!) } });
+  if (!parte) { res.status(404).json({ error: 'Parte diario no encontrado' }); return; }
+  const existing = await prisma.asignacionDiaria.findFirst({ where: { id: asignacionId, parte_diario_id: parteId, deleted_at: null } });
+  if (!existing) { res.status(404).json({ error: 'Asignación no encontrada' }); return; }
+  const parsed = avisadoSchema.safeParse(req.body);
+  if (!parsed.success) { res.status(400).json({ error: 'Datos inválidos' }); return; }
+  const { texto } = parsed.data;
+
+  const updated = await prisma.$transaction(async tx => {
+    const a = await tx.asignacionDiaria.update({
+      where:   { id: asignacionId },
+      data:    { avisado_at: texto === null ? null : new Date(), avisado_texto: texto },
+      include: ASIGNACION_INCLUDE,
+    });
+    await registrarAuditoria({
+      usuarioId: req.user!.id, empresaId: req.empresaId, accion: 'UPDATE', entidad: 'AsignacionDiaria', entidadId: asignacionId,
+      descripcion: texto === null
+        ? `Desmarcó el aviso de la tarea a ${a.empleado.apellido}, ${a.empleado.nombre} (parte #${parteId})`
+        : `Le avisó la tarea del día a ${a.empleado.apellido}, ${a.empleado.nombre} (parte #${parteId})`,
+      ip: req.ip, tx: tx as any,
+    });
+    return a;
+  });
+  res.json(updated);
 }

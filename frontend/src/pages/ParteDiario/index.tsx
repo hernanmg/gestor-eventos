@@ -13,7 +13,7 @@ import {
 import { CSS } from '@dnd-kit/utilities';
 import {
   ChevronLeft, ChevronRight, Plus, Trash2, Pencil, GripVertical,
-  FileSpreadsheet, Loader2, Lock, CheckCircle2, AlertTriangle, History,
+  FileSpreadsheet, Loader2, Lock, CheckCircle2, AlertTriangle, History, Send,
 } from 'lucide-react';
 import {
   useParteDiario, useCrearParte, useUpdateParte, useCerrarParte, useExportarParte,
@@ -31,6 +31,8 @@ import { cn, getApiErrorMessage } from '@/lib/utils';
 import type { AsignacionDiaria, EstadoAsignacionDiaria } from '@/types';
 import BaseTable from '@/components/ui/BaseTable';
 import PageHeader from '@/components/ui/PageHeader';
+import { useAuth } from '@/hooks/useAuth';
+import AvisarTareasDialog from './AvisarTareasDialog';
 
 // ── Constantes ────────────────────────────────────────────────────────────────
 
@@ -413,6 +415,9 @@ export default function ParteDiarioPage() {
   const cerrarMut = useCerrarParte(fecha);
   const updateParteMut = useUpdateParte(fecha);
   const { exportar, isExporting } = useExportarParte();
+  const { user } = useAuth();
+  const puedeAvisar = user?.rol === 'ADMIN' || user?.rol === 'OPERADOR';
+  const [avisarOpen, setAvisarOpen] = useState(false);
 
   const [dialogOpen, setDialogOpen]         = useState(false);
   const [editing, setEditing]               = useState<AsignacionDiaria | null>(null);
@@ -494,7 +499,17 @@ export default function ParteDiarioPage() {
                 className="text-sm text-muted-foreground border-none bg-transparent focus:outline-none focus:ring-1 focus:ring-ring rounded px-1 -ml-1 w-full max-w-sm disabled:opacity-60"
               />
             </div>
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex items-center gap-2 shrink-0 flex-wrap">
+              {puedeAvisar && asignados.length > 0 && (
+                <Button variant="outline" size="sm" onClick={() => setAvisarOpen(true)}>
+                  <Send size={13} className="mr-1.5" />
+                  Avisar tareas
+                  {(() => {
+                    const sin = asignados.filter(a => !a.avisado_at).length;
+                    return sin > 0 ? <span className="ml-1.5 rounded-full bg-amber-100 px-1.5 text-[11px] text-amber-800">{sin}</span> : null;
+                  })()}
+                </Button>
+              )}
               <Button variant="outline" size="sm" onClick={() => exportar(parte.id)} disabled={isExporting}>
                 {isExporting ? <Loader2 size={13} className="mr-1.5 animate-spin" /> : <FileSpreadsheet size={13} className="mr-1.5" />}
                 Exportar Excel
@@ -531,6 +546,10 @@ export default function ParteDiarioPage() {
             />
           </div>
         </>
+      )}
+
+      {parte && avisarOpen && (
+        <AvisarTareasDialog open onClose={() => setAvisarOpen(false)} parte={parte} fecha={fecha} />
       )}
 
       {parte && (

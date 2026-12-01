@@ -69,10 +69,12 @@ const espacioUpdateSchema = z.object({
 });
 
 const gastoTipoSchema = z.object({
-  nombre:          z.string().min(1),
-  monto_estimado:  z.number().nonnegative(),
-  dia_vencimiento: z.number().int().min(1).max(31).nullable().optional(),
-  es_fijo:         z.boolean().default(true),
+  nombre:              z.string().min(1),
+  monto_estimado:      z.number().nonnegative(),
+  dia_vencimiento:     z.number().int().min(1).max(31).nullable().optional(),
+  es_fijo:             z.boolean().default(true),
+  partes_iguales:      z.boolean().default(false),
+  pagado_por_parte_id: z.number().int().positive().nullable().optional(),
 });
 
 const gastoTipoUpdateSchema = gastoTipoSchema.partial().extend({
@@ -80,17 +82,31 @@ const gastoTipoUpdateSchema = gastoTipoSchema.partial().extend({
 });
 
 const lineaManualSchema = z.object({
-  nombre:            z.string().min(1),
-  monto_real:        z.number().positive(),
-  fecha_vencimiento: z.string().nullable().optional(),
+  nombre:              z.string().min(1),
+  monto_real:          z.number().positive(),
+  fecha_vencimiento:   z.string().nullable().optional(),
+  partes_iguales:      z.boolean().default(false),
+  pagado_por_parte_id: z.number().int().positive().nullable().optional(),
 });
 
 const lineaUpdateSchema = z.object({
-  nombre:            z.string().min(1).optional(),
-  monto_real:        z.number().positive().optional(),
-  fecha_vencimiento: z.string().nullable().optional(),
-  notas:             z.string().nullable().optional(),
+  nombre:              z.string().min(1).optional(),
+  monto_real:          z.number().positive().optional(),
+  fecha_vencimiento:   z.string().nullable().optional(),
+  notas:               z.string().nullable().optional(),
+  partes_iguales:      z.boolean().optional(),
+  pagado_por_parte_id: z.number().int().positive().nullable().optional(),
 });
+
+// Partes con el % que les toca en una línea: el del espacio, o iguales si es
+// un gasto común (100 / cantidad de partes; calcularRepartos ajusta el centavo).
+// Sin redondear: con 3 partes, 33,33% daría $73.759 de $221.300 en vez del
+// tercio exacto ($73.766,67) de la planilla de Mayra. El 33,33 queda sólo en
+// la columna porcentaje del reparto (Decimal 5,2), no en el monto.
+function partesParaReparto<T extends { porcentaje: unknown }>(partes: T[], partesIguales: boolean): (T & { porcentaje: number })[] {
+  const igual = partes.length ? 100 / partes.length : 0;
+  return partes.map(p => ({ ...p, porcentaje: partesIguales ? igual : Number(p.porcentaje) }));
+}
 
 const generarMesSchema = z.object({
   mes:  z.number().int().min(1).max(12),
@@ -175,16 +191,19 @@ async function crearLineaConRepartos(
     gastoMesId: number; gastoTipoId: number | null; nombre: string; montoReal: number;
     fechaVencimiento: Date | null; espacioNombre: string; createdBy: number;
     partes: { id: number; porcentaje: number; cuenta_corriente_id: number | null }[];
+    partesIguales?: boolean; pagadoPorParteId?: number | null;
   },
 ) {
   const linea = await tx.lineaGastoEspacio.create({
     data: {
-      gasto_mes_id:      params.gastoMesId,
-      gasto_tipo_id:     params.gastoTipoId,
-      nombre:            params.nombre,
-      monto_real:        params.montoReal,
-      fecha_vencimiento: params.fechaVencimiento,
-      created_by:        params.createdBy,
+      gasto_mes_id:        params.gastoMesId,
+      gasto_tipo_id:       params.gastoTipoId,
+      nombre:              params.nombre,
+      monto_real:          params.montoReal,
+      fecha_vencimiento:   params.fechaVencimiento,
+      created_by:          params.createdBy,
+      partes_iguales:      params.partesIguales ?? false,
+      pagado_por_parte_id: params.pagadoPorParteId ?? null,
     },
   });
 
@@ -276,7 +295,10 @@ async function generarMesInterno(tx: Prisma.TransactionClient, espacioId: number
       fechaVencimiento: fechaVencimientoUTC(anio, mes, tipo.dia_vencimiento),
       espacioNombre:    espacio.nombre,
       createdBy,
-      partes:           espacio.partes.map(p => ({ id: p.id, porcentaje: Number(p.porcentaje), cuenta_corriente_id: p.cuenta_corriente_id })),
+      partes:           partesParaReparto(espacio.partes, tipo.partes_iguales).map(p => ({ id: p.id, porcentaje: p.porcentaje, cuenta_corriente_id: p.cuenta_corriente_id })),
+      partesIguales:    tipo.partes_iguales,
+      // Sólo si quien lo paga sigue siendo parte del espacio
+      pagadoPorParteId: espacio.partes.some(p => p.id === tipo.pagado_por_parte_id) ? tipo.pagado_por_parte_id : null,
     });
   }
 
@@ -545,6 +567,8 @@ export async function createGastoTipo(req: Request, res: Response) {
       monto_estimado:  d.monto_estimado,
       dia_vencimiento: d.dia_vencimiento ?? null,
       es_fijo:         d.es_fijo,
+      partes_iguales:      d.partes_iguales,
+      pagado_por_parte_id: d.pagado_por_parte_id ?? null,
     },
   });
   res.status(201).json(mapGastoTipo(tipo));
@@ -571,6 +595,8 @@ export async function updateGastoTipo(req: Request, res: Response) {
       ...(d.dia_vencimiento !== undefined && { dia_vencimiento: d.dia_vencimiento }),
       ...(d.es_fijo         !== undefined && { es_fijo: d.es_fijo }),
       ...(d.activo          !== undefined && { activo: d.activo }),
+      ...(d.partes_iguales  !== undefined && { partes_iguales: d.partes_iguales }),
+      ...(d.pagado_por_parte_id !== undefined && { pagado_por_parte_id: d.pagado_por_parte_id }),
     },
   });
   res.json(mapGastoTipo(updated));
@@ -717,6 +743,9 @@ export async function agregarLineaManual(req: Request, res: Response) {
     res.status(400).json({ error: 'Datos inválidos', detail: parsed.error.flatten() }); return;
   }
   const d = parsed.data;
+  if (d.pagado_por_parte_id && !e.partes.some(p => p.id === d.pagado_por_parte_id)) {
+    res.status(400).json({ error: 'Quien lo pagó tiene que ser una de las partes del espacio' }); return;
+  }
 
   const linea = await prisma.$transaction(async tx => {
     const nueva = await crearLineaConRepartos(tx, {
@@ -727,7 +756,9 @@ export async function agregarLineaManual(req: Request, res: Response) {
       fechaVencimiento: d.fecha_vencimiento ? parseFechaUTC(d.fecha_vencimiento) : null,
       espacioNombre:    e.nombre,
       createdBy:        req.user!.id,
-      partes:           e.partes.map(p => ({ id: p.id, porcentaje: Number(p.porcentaje), cuenta_corriente_id: p.cuenta_corriente_id })),
+      partes:           partesParaReparto(e.partes, d.partes_iguales).map(p => ({ id: p.id, porcentaje: p.porcentaje, cuenta_corriente_id: p.cuenta_corriente_id })),
+      partesIguales:    d.partes_iguales,
+      pagadoPorParteId: d.pagado_por_parte_id ?? null,
     });
     await recalcularTotalMes(tx, gastoMes.id);
     return tx.lineaGastoEspacio.findUniqueOrThrow({ where: { id: nueva.id }, include: { repartos: true } });
@@ -754,10 +785,15 @@ export async function updateLinea(req: Request, res: Response) {
     res.status(400).json({ error: 'Datos inválidos', detail: parsed.error.flatten() }); return;
   }
   const d = parsed.data;
+  if (d.pagado_por_parte_id && !linea.gasto_mes.espacio.partes.some(p => p.id === d.pagado_por_parte_id)) {
+    res.status(400).json({ error: 'Quien lo pagó tiene que ser una de las partes del espacio' }); return;
+  }
+  // Cambiar el monto o pasar a partes iguales (o volver al %) rehace el reparto
+  const rehacerReparto = d.monto_real !== undefined || (d.partes_iguales !== undefined && d.partes_iguales !== linea.partes_iguales);
 
   const actualizada = await prisma.$transaction(async tx => {
-    // Si cambia el monto, se recalculan repartos y movimientos de CCC desde cero.
-    if (d.monto_real !== undefined) {
+    // Se recalculan repartos y movimientos de CCC desde cero.
+    if (rehacerReparto) {
       await reversarRepartosDeLinea(tx, id, req.user!.id);
     }
     const updated = await tx.lineaGastoEspacio.update({
@@ -767,12 +803,14 @@ export async function updateLinea(req: Request, res: Response) {
         ...(d.monto_real        !== undefined && { monto_real: d.monto_real }),
         ...(d.fecha_vencimiento !== undefined && { fecha_vencimiento: d.fecha_vencimiento ? parseFechaUTC(d.fecha_vencimiento) : null }),
         ...(d.notas             !== undefined && { notas: d.notas }),
+        ...(d.partes_iguales    !== undefined && { partes_iguales: d.partes_iguales }),
+        ...(d.pagado_por_parte_id !== undefined && { pagado_por_parte_id: d.pagado_por_parte_id }),
       },
     });
 
-    if (d.monto_real !== undefined) {
+    if (rehacerReparto) {
       const espacio = linea.gasto_mes.espacio;
-      const repartos = calcularRepartos(Number(updated.monto_real), espacio.partes.map(p => ({ id: p.id, porcentaje: Number(p.porcentaje) })));
+      const repartos = calcularRepartos(Number(updated.monto_real), partesParaReparto(espacio.partes, updated.partes_iguales).map(p => ({ id: p.id, porcentaje: p.porcentaje })));
       for (const r of repartos) {
         const parte = espacio.partes.find(p => p.id === r.parte_id)!;
         let movimientoId: number | null = null;
@@ -906,4 +944,67 @@ export async function cerrarMes(req: Request, res: Response) {
   });
 
   res.json(mapGastoMes(cerrado));
+}
+
+// GET /espacios-compartidos/:id/meses/:mes/:anio/mensaje
+// Lo que Mayra arma a mano para el grupo del coworking (planillas "Numeros
+// Coworking" y AJUSTES): los gastos del mes repartidos por el % de cada parte,
+// los gastos comunes en partes iguales, lo que cada uno ya puso y el total que
+// le toca pagar. El texto se arma en el frontend.
+export async function mensajeMes(req: Request, res: Response) {
+  const espacioId = Number(req.params.id);
+  const mes  = Number(req.params.mes);
+  const anio = Number(req.params.anio);
+  const e = await prisma.espacioCompartido.findFirst({
+    where:   { id: espacioId, deleted_at: null, ...withTenant(req.empresaId!) },
+    include: { partes: { orderBy: [{ porcentaje: 'desc' }, { id: 'asc' }] } },
+  });
+  if (!e) { res.status(404).json({ error: 'Espacio no encontrado' }); return; }
+
+  const gastoMes = await prisma.gastoMesEspacio.findFirst({
+    where:   { espacio_id: espacioId, periodo_mes: mes, periodo_anio: anio },
+    include: {
+      lineas: {
+        where:   { deleted_at: null, estado: { not: 'ANULADO' } },
+        include: { repartos: true, pagado_por_parte: { select: { id: true, nombre: true } } },
+        orderBy: [{ fecha_vencimiento: 'asc' }, { id: 'asc' }],
+      },
+    },
+  });
+  if (!gastoMes) { res.json(null); return; }
+
+  const r2 = (n: number) => Math.round(n * 100) / 100;
+  type Linea = (typeof gastoMes.lineas)[number];
+  const mapL = (l: Linea) => ({
+    id: l.id, nombre: l.nombre, monto: Number(l.monto_real), estado: l.estado,
+    pagado_por: l.pagado_por_parte?.nombre ?? null,
+  });
+  const fijos   = gastoMes.lineas.filter(l => !l.partes_iguales);
+  const comunes = gastoMes.lineas.filter(l => l.partes_iguales);
+  const sumaParte = (ls: Linea[], parteId: number) =>
+    ls.reduce((a, l) => a + l.repartos.filter(r => r.parte_id === parteId).reduce((b, r) => b + Number(r.monto), 0), 0);
+
+  const partes = e.partes.map(p => {
+    const porPorcentaje = sumaParte(fijos, p.id);
+    const deComunes     = sumaParte(comunes, p.id);
+    const aportado      = gastoMes.lineas.filter(l => l.pagado_por_parte_id === p.id).reduce((a, l) => a + Number(l.monto_real), 0);
+    return {
+      id: p.id, nombre: p.nombre, porcentaje: Number(p.porcentaje),
+      por_porcentaje: r2(porPorcentaje), comunes: r2(deComunes), aportado: r2(aportado),
+      total: r2(porPorcentaje + deComunes - aportado),
+    };
+  });
+
+  res.json({
+    espacio:          { id: e.id, nombre: e.nombre },
+    periodo_mes:      mes,
+    periodo_anio:     anio,
+    cerrado:          gastoMes.cerrado,
+    fijos:            fijos.map(mapL),
+    comunes:          comunes.map(mapL),
+    total_fijos:      r2(fijos.reduce((a, l) => a + Number(l.monto_real), 0)),
+    total_comunes:    r2(comunes.reduce((a, l) => a + Number(l.monto_real), 0)),
+    partes,
+    suma_porcentajes: e.partes.reduce((a, p) => a + Number(p.porcentaje), 0),
+  });
 }

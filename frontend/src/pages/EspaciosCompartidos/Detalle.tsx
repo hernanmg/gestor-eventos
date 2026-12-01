@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams, Link } from 'react-router-dom';
-import { ArrowLeft, Building2, Plus, ChevronDown, ChevronRight, Pencil, Trash2, Download, Lock, ExternalLink } from 'lucide-react';
+import { ArrowLeft, Building2, Plus, ChevronDown, ChevronRight, Pencil, Trash2, Download, Lock, ExternalLink, MessageSquareText } from 'lucide-react';
+import MensajeMesDialog from './MensajeMesDialog';
 import {
   useEspacioCompartido, useEspaciosCompartidos, useCerrarEspacio,
   useMesesEspacio, useMesDetalle, useGenerarMes, useCerrarMes,
@@ -34,14 +35,16 @@ function hoyMesAnio(): { mes: number; anio: number } {
 // ── Dialog: agregar / editar línea ────────────────────────────────────────────
 
 function LineaFormDialog({
-  espacioId, mes, anio, linea, onClose,
+  espacioId, mes, anio, linea, partes, onClose,
 }: {
-  espacioId: number; mes: number; anio: number; linea: LineaGastoEspacio | null; onClose: () => void;
+  espacioId: number; mes: number; anio: number; linea: LineaGastoEspacio | null; partes: ParteEspacio[]; onClose: () => void;
 }) {
   const isEdit = !!linea;
   const [nombre, setNombre]     = useState('');
   const [monto, setMonto]       = useState('');
   const [vencimiento, setVencimiento] = useState('');
+  const [comun, setComun]       = useState(false);
+  const [pagadoPor, setPagadoPor] = useState('');
   const [error, setError]       = useState<string | null>(null);
   const crear     = useAgregarLineaManual(espacioId, mes, anio);
   const actualizar = useUpdateLinea(espacioId);
@@ -51,8 +54,10 @@ function LineaFormDialog({
       setNombre(linea.nombre);
       setMonto(String(linea.monto_real));
       setVencimiento(linea.fecha_vencimiento ? linea.fecha_vencimiento.slice(0, 10) : '');
+      setComun(linea.partes_iguales);
+      setPagadoPor(linea.pagado_por_parte_id ? String(linea.pagado_por_parte_id) : '');
     } else {
-      setNombre(''); setMonto(''); setVencimiento('');
+      setNombre(''); setMonto(''); setVencimiento(''); setComun(false); setPagadoPor('');
     }
     setError(null);
   }, [linea]);
@@ -66,10 +71,14 @@ function LineaFormDialog({
       if (isEdit) {
         const data: Partial<LineaManualInput> = {
           nombre: nombre.trim(), monto_real: Number(monto), fecha_vencimiento: vencimiento || null,
+          partes_iguales: comun, pagado_por_parte_id: pagadoPor ? Number(pagadoPor) : null,
         };
         await actualizar.mutateAsync({ id: linea.id, data });
       } else {
-        await crear.mutateAsync({ nombre: nombre.trim(), monto_real: Number(monto), fecha_vencimiento: vencimiento || null });
+        await crear.mutateAsync({
+          nombre: nombre.trim(), monto_real: Number(monto), fecha_vencimiento: vencimiento || null,
+          partes_iguales: comun, pagado_por_parte_id: pagadoPor ? Number(pagadoPor) : null,
+        });
       }
       onClose();
     } catch (err) {
@@ -96,6 +105,7 @@ function LineaFormDialog({
             <label className={labelCls}>Vencimiento</label>
             <input type="date" value={vencimiento} onChange={e => setVencimiento(e.target.value)} className={inputCls} />
           </div>
+          <GastoComunCampos partes={partes} comun={comun} setComun={setComun} pagadoPor={pagadoPor} setPagadoPor={setPagadoPor} />
           {error && <p className="text-xs text-destructive">{error}</p>}
           <div className="flex justify-end gap-2 pt-1">
             <Button type="button" variant="outline" size="sm" onClick={onClose}>Cancelar</Button>
@@ -104,6 +114,29 @@ function LineaFormDialog({
         </div>
       </DialogContent>
     </Dialog>
+  );
+}
+
+// Gasto común (limpieza, seguridad, insumos): partes iguales en vez del % del
+// espacio, y quién lo pagó de su bolsillo (se le descuenta en el mensaje del mes).
+function GastoComunCampos({ partes, comun, setComun, pagadoPor, setPagadoPor }: {
+  partes: ParteEspacio[]; comun: boolean; setComun: (v: boolean) => void; pagadoPor: string; setPagadoPor: (v: string) => void;
+}) {
+  return (
+    <div className="space-y-2 rounded border border-border p-2">
+      <label className="flex items-start gap-2 text-sm">
+        <input type="checkbox" className="mt-0.5" checked={comun} onChange={e => setComun(e.target.checked)} />
+        <span>Gasto común: se reparte en partes iguales{partes.length ? ` (${partes.length})` : ''}, no por porcentaje</span>
+      </label>
+      <div>
+        <label className={labelCls}>Lo pagó una de las partes</label>
+        <select value={pagadoPor} onChange={e => setPagadoPor(e.target.value)} className={inputCls}>
+          <option value="">No, se paga del fondo común</option>
+          {partes.map(p => <option key={p.id} value={p.id}>{p.nombre}</option>)}
+        </select>
+        <p className="mt-0.5 text-[11px] text-muted-foreground">Se le descuenta en el mensaje del mes (como "aportado" en la planilla).</p>
+      </div>
+    </div>
   );
 }
 
@@ -155,7 +188,7 @@ function PagarLineaDialog({ espacioId, linea, onClose }: { espacioId: number; li
 
 // ── Fila de línea con reparto expandible ──────────────────────────────────────
 
-function LineaRow({ linea, espacioId, onEditar, onPagar }: { linea: LineaGastoEspacio; espacioId: number; onEditar: () => void; onPagar: () => void }) {
+function LineaRow({ linea, espacioId, onEditar, onPagar, partesNombre }: { linea: LineaGastoEspacio; espacioId: number; onEditar: () => void; onPagar: () => void; partesNombre?: Record<number, string> }) {
   const [abierto, setAbierto] = useState(false);
   const eliminar = useRemoveLinea(espacioId);
 
@@ -172,6 +205,16 @@ function LineaRow({ linea, espacioId, onEditar, onPagar }: { linea: LineaGastoEs
             {abierto ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
             {linea.nombre}
           </button>
+          {(linea.partes_iguales || linea.pagado_por_parte_id) && (
+            <div className="ml-5 mt-0.5 flex flex-wrap gap-1">
+              {linea.partes_iguales && <span className="rounded-full bg-sky-50 px-1.5 text-[11px] text-sky-800">Común · partes iguales</span>}
+              {linea.pagado_por_parte_id && (
+                <span className="rounded-full bg-amber-50 px-1.5 text-[11px] text-amber-800">
+                  Lo pagó {partesNombre?.[linea.pagado_por_parte_id] ?? 'una parte'}
+                </span>
+              )}
+            </div>
+          )}
         </td>
         <td className="px-3 py-2 text-right">{formatCurrency(linea.monto_real)}</td>
         <td className="px-3 py-2">{linea.fecha_vencimiento ? formatDate(linea.fecha_vencimiento) : '—'}</td>
@@ -215,7 +258,9 @@ function LineaRow({ linea, espacioId, onEditar, onPagar }: { linea: LineaGastoEs
 
 // ── Tab: mes (actual o histórico) ──────────────────────────────────────────────
 
-function TabMes({ espacioId, espacioNombre, mes, anio }: { espacioId: number; espacioNombre: string; mes: number; anio: number }) {
+function TabMes({ espacioId, espacioNombre, mes, anio, partes }: { espacioId: number; espacioNombre: string; mes: number; anio: number; partes: ParteEspacio[] }) {
+  const [mensajeOpen, setMensajeOpen] = useState(false);
+  const partesNombre = Object.fromEntries(partes.map(p => [p.id, p.nombre]));
   const { data: gastoMes, isLoading } = useMesDetalle(espacioId, mes, anio);
   const generar = useGenerarMes(espacioId);
   const cerrar  = useCerrarMes(espacioId, mes, anio);
@@ -258,11 +303,18 @@ function TabMes({ espacioId, espacioNombre, mes, anio }: { espacioId: number; es
     <div className="space-y-3">
       <div className="flex items-center justify-between">
         <h3 className="text-sm font-semibold">{MESES[mes - 1]} {anio} {gastoMes.cerrado && <span className="text-muted-foreground font-normal">(cerrado)</span>}</h3>
-        {!gastoMes.cerrado && (
-          <Button size="sm" variant="outline" onClick={() => setDialogLinea({ open: true, linea: null })}>
-            <Plus size={14} className="mr-1.5" /> Agregar gasto variable
-          </Button>
-        )}
+        <div className="flex flex-wrap gap-2">
+          {gastoMes.lineas.length > 0 && (
+            <Button size="sm" variant="outline" onClick={() => setMensajeOpen(true)}>
+              <MessageSquareText size={14} className="mr-1.5" /> Mensaje para el grupo
+            </Button>
+          )}
+          {!gastoMes.cerrado && (
+            <Button size="sm" variant="outline" onClick={() => setDialogLinea({ open: true, linea: null })}>
+              <Plus size={14} className="mr-1.5" /> Agregar gasto variable
+            </Button>
+          )}
+        </div>
       </div>
 
       {gastoMes.lineas.length === 0 ? (
@@ -287,6 +339,7 @@ function TabMes({ espacioId, espacioNombre, mes, anio }: { espacioId: number; es
                   espacioId={espacioId}
                   onEditar={() => setDialogLinea({ open: true, linea: l })}
                   onPagar={() => setLineaAPagar(l)}
+                  partesNombre={partesNombre}
                 />
               ))}
             </tbody>
@@ -310,8 +363,9 @@ function TabMes({ espacioId, espacioNombre, mes, anio }: { espacioId: number; es
       )}
 
       {dialogLinea.open && (
-        <LineaFormDialog espacioId={espacioId} mes={mes} anio={anio} linea={dialogLinea.linea} onClose={() => setDialogLinea({ open: false, linea: null })} />
+        <LineaFormDialog espacioId={espacioId} mes={mes} anio={anio} linea={dialogLinea.linea} partes={partes} onClose={() => setDialogLinea({ open: false, linea: null })} />
       )}
+      {mensajeOpen && <MensajeMesDialog espacioId={espacioId} mes={mes} anio={anio} onClose={() => setMensajeOpen(false)} />}
       <PagarLineaDialog espacioId={espacioId} linea={lineaAPagar} onClose={() => setLineaAPagar(null)} />
     </div>
   );
@@ -441,11 +495,13 @@ function ParteDialog({ espacioId, parte, partesActuales, onClose }: {
   );
 }
 
-function GastoTipoDialog({ espacioId, tipo, onClose }: { espacioId: number; tipo: GastoTipoEspacio | null; onClose: () => void }) {
+function GastoTipoDialog({ espacioId, tipo, partes, onClose }: { espacioId: number; tipo: GastoTipoEspacio | null; partes: ParteEspacio[]; onClose: () => void }) {
   const isEdit = !!tipo;
   const [nombre, setNombre] = useState('');
   const [monto, setMonto]   = useState('');
   const [diaVencimiento, setDiaVencimiento] = useState('');
+  const [comun, setComun]   = useState(false);
+  const [pagadoPor, setPagadoPor] = useState('');
   const [error, setError]   = useState<string | null>(null);
   const crear = useCreateGastoTipo(espacioId);
   const actualizar = useUpdateGastoTipo();
@@ -454,8 +510,10 @@ function GastoTipoDialog({ espacioId, tipo, onClose }: { espacioId: number; tipo
     if (tipo) {
       setNombre(tipo.nombre); setMonto(String(tipo.monto_estimado));
       setDiaVencimiento(tipo.dia_vencimiento != null ? String(tipo.dia_vencimiento) : '');
+      setComun(tipo.partes_iguales);
+      setPagadoPor(tipo.pagado_por_parte_id ? String(tipo.pagado_por_parte_id) : '');
     } else {
-      setNombre(''); setMonto(''); setDiaVencimiento('');
+      setNombre(''); setMonto(''); setDiaVencimiento(''); setComun(false); setPagadoPor('');
     }
     setError(null);
   }, [tipo]);
@@ -466,6 +524,7 @@ function GastoTipoDialog({ espacioId, tipo, onClose }: { espacioId: number; tipo
     const data: GastoTipoInput = {
       nombre: nombre.trim(), monto_estimado: Number(monto) || 0,
       dia_vencimiento: diaVencimiento ? Number(diaVencimiento) : null,
+      partes_iguales: comun, pagado_por_parte_id: pagadoPor ? Number(pagadoPor) : null,
     };
     try {
       if (isEdit) await actualizar.mutateAsync({ id: tipo.id, data });
@@ -495,6 +554,7 @@ function GastoTipoDialog({ espacioId, tipo, onClose }: { espacioId: number; tipo
             <label className={labelCls}>Día de vencimiento</label>
             <input type="number" min={1} max={31} value={diaVencimiento} onChange={e => setDiaVencimiento(e.target.value)} className={cn(inputCls, 'w-24')} />
           </div>
+          <GastoComunCampos partes={partes} comun={comun} setComun={setComun} pagadoPor={pagadoPor} setPagadoPor={setPagadoPor} />
           {error && <p className="text-xs text-destructive">{error}</p>}
           <div className="flex justify-end gap-2 pt-1">
             <Button type="button" variant="outline" size="sm" onClick={onClose}>Cancelar</Button>
@@ -650,6 +710,7 @@ function TabConfiguracion({ espacio, partes, gastosTipo }: { espacio: EspacioCom
                 <span>{t.nombre}</span>
                 {!t.activo && <span className="text-xs text-muted-foreground ml-2">(inactivo)</span>}
                 {t.dia_vencimiento && <span className="text-xs text-muted-foreground ml-2">vence día {t.dia_vencimiento}</span>}
+                {t.partes_iguales && <span className="ml-2 rounded-full bg-sky-50 px-1.5 text-[11px] text-sky-800">común</span>}
               </div>
               <div className="flex items-center gap-2">
                 <span className="font-medium">{formatCurrency(t.monto_estimado)}</span>
@@ -671,7 +732,7 @@ function TabConfiguracion({ espacio, partes, gastosTipo }: { espacio: EspacioCom
       {parteDialog.open && (
         <ParteDialog espacioId={espacioId} parte={parteDialog.parte} partesActuales={partes} onClose={() => setParteDialog({ open: false, parte: null })} />
       )}
-      {tipoDialog.open && <GastoTipoDialog espacioId={espacioId} tipo={tipoDialog.tipo} onClose={() => setTipoDialog({ open: false, tipo: null })} />}
+      {tipoDialog.open && <GastoTipoDialog espacioId={espacioId} tipo={tipoDialog.tipo} partes={partes} onClose={() => setTipoDialog({ open: false, tipo: null })} />}
 
       {espacio.activo && (
         <section className="border-t border-border pt-4">
@@ -728,7 +789,7 @@ export default function EspacioCompartidoDetallePage() {
         ]}
       />
 
-      {tab === 'mes' && <TabMes espacioId={espacioId} espacioNombre={espacio.nombre} mes={mes} anio={anio} />}
+      {tab === 'mes' && <TabMes espacioId={espacioId} espacioNombre={espacio.nombre} mes={mes} anio={anio} partes={espacio.partes} />}
       {tab === 'historial' && (
         <TabHistorial espacioId={espacioId} onVerMes={(m, a) => { setMesSeleccionado({ mes: m, anio: a }); setTab('mes'); }} />
       )}

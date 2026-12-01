@@ -2621,10 +2621,12 @@ export interface AsignacionDiaria {
   hora_salida:      string | null;
   hora_salida_fija: boolean;
   jornada_id:       number | null;
+  avisado_at:       string | null;
+  avisado_texto:    string | null;
   created_at: string;
   updated_at: string;
   deleted_at: string | null;
-  empleado: { id: number; nombre: string; apellido: string; apodo: string | null };
+  empleado: { id: number; nombre: string; apellido: string; apodo: string | null; telefono?: string | null };
   camion:   { id: number; codigo: string; descripcion: string | null } | null;
   evento:   { id: number; nombre: string } | null;
 }
@@ -2939,6 +2941,8 @@ export interface GastoTipoEspacio {
   dia_vencimiento: number | null;
   activo:          boolean;
   es_fijo:         boolean;
+  partes_iguales:      boolean;
+  pagado_por_parte_id: number | null;
 }
 
 export interface RepartoLineaGasto {
@@ -2962,8 +2966,24 @@ export interface LineaGastoEspacio {
   fecha_pago:         string | null;
   tiene_comprobante:  boolean;
   notas:              string | null;
+  partes_iguales:      boolean;
+  pagado_por_parte_id: number | null;
   repartos?:          RepartoLineaGasto[];
   created_at:         string;
+}
+
+// Mensaje del mes para el grupo del espacio (coworking): reparto por % y gastos comunes
+export interface MensajeMesEspacio {
+  espacio:          { id: number; nombre: string };
+  periodo_mes:      number;
+  periodo_anio:     number;
+  cerrado:          boolean;
+  fijos:            { id: number; nombre: string; monto: number; estado: EstadoLineaGasto; pagado_por: string | null }[];
+  comunes:          { id: number; nombre: string; monto: number; estado: EstadoLineaGasto; pagado_por: string | null }[];
+  total_fijos:      number;
+  total_comunes:    number;
+  partes:           { id: number; nombre: string; porcentaje: number; por_porcentaje: number; comunes: number; aportado: number; total: number }[];
+  suma_porcentajes: number;
 }
 
 export interface GastoMesEspacioResumen {
@@ -3686,6 +3706,41 @@ export interface PlantillaTareas {
   rubro:      { id: number; nombre: string };
   es_default: boolean;
   tareas:     { actividad: string; fase: FaseEvento }[];
+}
+
+// ── Bitácora del armado (pilar 10, DOS57) ────────────────────────────────────
+
+export interface FotoBitacora { id: number; nombre: string; mime: string; tamanio: number; created_at: string }
+
+export interface ParteBitacora {
+  id:            number;
+  fecha:         string;            // YYYY-MM-DD
+  avance:        string;
+  pendiente:     string | null;
+  observaciones: string | null;
+  reportado_por: string | null;
+  fotos:         FotoBitacora[];
+  cargado_por:   string | null;
+  created_at:    string;
+}
+
+export interface DiaBitacora {
+  fecha:      string;               // YYYY-MM-DD
+  fase:       FaseEvento | null;
+  fase_label: string | null;
+  numero:     { n: number; de: number } | null;
+  es_hoy:     boolean;
+  pasado:     boolean;
+  tareas:     { id: number; hora: string | null; actividad: string; responsable: string | null; estado: EstadoTarea; rubro: string | null }[];
+  cuadrilla:  string[];
+  partes:     ParteBitacora[];
+}
+
+export interface BitacoraArmado {
+  evento:  { id: number; nombre: string; fecha_inicio: string | null; fecha_fin: string | null; dias_montaje: number; dias_desmontaje: number };
+  fases:   RangoFase[];
+  dias:    DiaBitacora[];
+  resumen: { partes: number; fotos: number; sin_parte: number };
 }
 
 // ── Libro de novedades (pilar 10) ────────────────────────────────────────────
