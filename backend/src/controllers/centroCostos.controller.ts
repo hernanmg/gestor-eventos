@@ -9,6 +9,7 @@ import { RUBROS_SISTEMA } from '../lib/rubrosConstants';
 import { sincronizarMovimientoExtra } from '../lib/extrasEvento';
 import { generateCentroCostosExcel } from '../lib/centroCostosExporter';
 import { MOV_INCLUDE, mapMov } from './movimientos.controller';
+import { nombreArchivoUtf8 } from '../lib/nombreArchivo';
 
 // Centro de costos del evento (planilla de Male: docs/enjoy/KM - Centro de Costos.xlsx).
 // Es una vista sobre los Movimiento de egreso — Costos = todo egreso salvo RRHH,
@@ -276,7 +277,7 @@ export async function subirComprobanteExtra(req: Request, res: Response) {
     where: { id: existing.id },
     data:  {
       comprobante_data:   req.file.buffer,
-      comprobante_nombre: req.file.originalname,
+      comprobante_nombre: nombreArchivoUtf8(req.file.originalname),
       comprobante_mime:   req.file.mimetype,
       updated_by:         req.user!.id,
     },

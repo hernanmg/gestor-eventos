@@ -47,6 +47,7 @@ import PresupuestosPage     from '@/pages/Presupuestos';
 import PresupuestoEditorPage from '@/pages/Presupuestos/Editor';
 import GastosOperativosPage from '@/pages/GastosOperativos';
 import NovedadesPage from '@/pages/Novedades';
+import ArchivosPage from '@/pages/Archivos';
 import GuiaCargaPage from '@/pages/GuiaCarga';
 import SiniestrosPage       from '@/pages/Siniestros';
 import SegurosPersonalPage  from '@/pages/SegurosPersonal';
@@ -126,6 +127,7 @@ export default function App() {
             <Route path="/presupuestos/:id"        element={<PresupuestoEditorPage />} />
             <Route path="/gastos-operativos"       element={<GastosOperativosPage />} />
             <Route path="/novedades"               element={<NovedadesPage />} />
+            <Route path="/archivos"                element={<ArchivosPage />} />
             <Route path="/guia-carga"              element={<GuiaCargaPage />} />
             <Route path="/siniestros"              element={<SiniestrosPage />} />
             <Route path="/siniestros/:id"          element={<SiniestrosPage />} />

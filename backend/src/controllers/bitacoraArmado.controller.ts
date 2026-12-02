@@ -3,6 +3,7 @@ import multer from 'multer';
 import { z } from 'zod';
 import { prisma } from '../lib/prisma';
 import { withTenant } from '../lib/tenant';
+import { nombreArchivoUtf8 } from '../lib/nombreArchivo';
 import { registrarAuditoria } from '../lib/auditoria';
 import { FASES, faseDeFecha, limitesEvento, rangosFases } from '../lib/fasesEvento';
 
@@ -244,7 +245,7 @@ export async function subirFotos(req: Request, res: Response) {
   await prisma.$transaction(async tx => {
     for (const a of archivos) {
       await tx.fotoBitacoraArmado.create({
-        data: { bitacora_id: parte.id, nombre: a.originalname, mime: a.mimetype, tamanio: a.size, data: a.buffer, created_by: req.user!.id },
+        data: { bitacora_id: parte.id, nombre: nombreArchivoUtf8(a.originalname), mime: a.mimetype, tamanio: a.size, data: a.buffer, created_by: req.user!.id },
       });
     }
     await registrarAuditoria({

@@ -11,6 +11,7 @@ import { procesarCuadroSeguros } from '../lib/cuadroSegurosImporter';
 import { normalizarPatente } from '../lib/normalizarPatente';
 import { estadoVencimiento, hoyUTC, parseFechaCalendario, requiereTecnica, DIAS_AVISO_VENCIMIENTO } from '../lib/vencimientos';
 import { alertasCambios } from '../lib/cambiosVehiculo';
+import { nombreArchivoUtf8 } from '../lib/nombreArchivo';
 
 // ── Multer (póliza / comprobante) ────────────────────────────────────────────
 
@@ -392,7 +393,7 @@ export async function createSeguroVehiculo(req: Request, res: Response) {
       moneda:            d.moneda ?? 'ARS',
       estado:            computeEstadoSeguro(fechaVencimiento),
       documento_data:    req.file?.buffer       ?? null,
-      documento_nombre:  req.file?.originalname ?? null,
+      documento_nombre:  nombreArchivoUtf8(req.file?.originalname) ?? null,
       documento_mime:    req.file?.mimetype     ?? null,
       notas:             d.notas ?? null,
       created_by:        req.user!.id,
@@ -442,7 +443,7 @@ export async function updateSeguroVehiculo(req: Request, res: Response) {
       ...(d.forma_pago        !== undefined && { forma_pago: d.forma_pago }),
       ...(d.moneda            !== undefined && { moneda: d.moneda }),
       ...(d.notas             !== undefined && { notas: d.notas }),
-      ...(req.file && { documento_data: req.file.buffer, documento_nombre: req.file.originalname, documento_mime: req.file.mimetype }),
+      ...(req.file && { documento_data: req.file.buffer, documento_nombre: nombreArchivoUtf8(req.file.originalname), documento_mime: req.file.mimetype }),
     },
   });
 
@@ -583,7 +584,7 @@ export async function updatePatenteVehiculo(req: Request, res: Response) {
         estado:              EstadoPatente.PAGADA,
         fecha_pago:          new Date(parsedPago.data.fecha_pago),
         comprobante_data:    req.file?.buffer       ?? undefined,
-        comprobante_nombre:  req.file?.originalname ?? undefined,
+        comprobante_nombre:  nombreArchivoUtf8(req.file?.originalname) ?? undefined,
         comprobante_mime:    req.file?.mimetype     ?? undefined,
       },
     });
@@ -1060,7 +1061,7 @@ export async function importarPizarra(req: Request, res: Response) {
 
   await registrarAuditoria({
     usuarioId: req.user!.id, empresaId: req.empresaId, accion: 'IMPORT', entidad: 'Camion',
-    descripcion: `Importó planilla de pizarra de flota (${req.file.originalname}) — ${resultado.vehiculos_creados.length} vehículo(s) creados, ${resultado.vehiculos_actualizados.length} actualizados, ${resultado.seguros_creados.length} seguro(s) cargados`,
+    descripcion: `Importó planilla de pizarra de flota (${nombreArchivoUtf8(req.file.originalname)}) — ${resultado.vehiculos_creados.length} vehículo(s) creados, ${resultado.vehiculos_actualizados.length} actualizados, ${resultado.seguros_creados.length} seguro(s) cargados`,
     datosDespues: resultado, ip: req.ip, tx: prisma,
   });
 
@@ -1082,7 +1083,7 @@ export async function importarCuadroSeguros(req: Request, res: Response) {
   const actualizados = r.vehiculos.filter(v => v.accion === 'ACTUALIZA').length;
   await registrarAuditoria({
     usuarioId: req.user!.id, empresaId: req.empresaId, accion: 'IMPORT', entidad: 'SeguroVehiculo',
-    descripcion: `Importó el cuadro de seguros (${req.file.originalname}) — ${actualizados} póliza(s) completadas, ${r.cuotas.nuevas} cuota(s) nuevas, ${r.cuotas.actualizadas} actualizadas`,
+    descripcion: `Importó el cuadro de seguros (${nombreArchivoUtf8(req.file.originalname)}) — ${actualizados} póliza(s) completadas, ${r.cuotas.nuevas} cuota(s) nuevas, ${r.cuotas.actualizadas} actualizadas`,
     datosDespues: { vehiculos: r.vehiculos.map(v => ({ dominio: v.dominio, accion: v.accion, cambios: v.cambios })), cuotas: r.cuotas },
     ip: req.ip, tx: prisma,
   });

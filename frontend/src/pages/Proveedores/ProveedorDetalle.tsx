@@ -13,6 +13,7 @@ import { cn } from '@/lib/utils';
 import type { Proveedor } from '@/types';
 import BaseTable from '@/components/ui/BaseTable';
 import TabStrip from '@/components/ui/TabStrip';
+import ArchivosPanel from '@/components/archivos/ArchivosPanel';
 import { tienePermiso } from '@/lib/permisos';
 import CuentaProveedor from './CuentaProveedor';
 
@@ -142,7 +143,7 @@ function EditDialog({ proveedor, open, onClose }: { proveedor: Proveedor; open: 
 
 // ── ProveedorDetallePage ──────────────────────────────────────────────────────
 
-type HistorialTab = 'movimientos' | 'echeqs';
+type HistorialTab = 'movimientos' | 'echeqs' | 'archivos';
 
 export default function ProveedorDetallePage() {
   const { id }     = useParams<{ id: string }>();
@@ -249,8 +250,11 @@ export default function ProveedorDetallePage() {
           items={[
             { key: 'movimientos', label: 'Movimientos' },
             { key: 'echeqs',      label: 'Echeqs' },
+            { key: 'archivos',    label: 'Archivos' },
           ]}
         />
+
+        {histTab === 'archivos' && <ArchivosPanel ambito="PROVEEDOR" entidadId={provId} />}
 
         {histTab === 'movimientos' && (
           <div className="overflow-x-auto">

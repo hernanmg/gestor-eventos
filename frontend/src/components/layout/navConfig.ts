@@ -2,7 +2,7 @@ import {
   Calendar, CalendarDays, Settings, FileUp, LayoutGrid, Building2, ClipboardList, Package, FileText,
   Users, Palette, FileSignature, Wallet, ClipboardCheck, ArrowLeftRight, Truck, Landmark, Receipt,
   Building, UserCheck, Fuel, Banknote, Ambulance, FileSpreadsheet, Shirt, CreditCard,
-  Route as RouteIcon, Boxes, Calculator, CalendarClock, Sigma, Megaphone, ScrollText, ShieldCheck, ShoppingCart, HandCoins, Scale, CalendarCheck, type LucideIcon,
+  Route as RouteIcon, Boxes, Calculator, CalendarClock, Sigma, Megaphone, ScrollText, ShieldCheck, ShoppingCart, HandCoins, Scale, CalendarCheck, FolderOpen, type LucideIcon,
 } from 'lucide-react';
 import { useAlertasDashboard } from '@/hooks/useDashboard';
 import { useAlertasStock, usePendientesFirma } from '@/hooks/useStock';
@@ -83,6 +83,7 @@ export function useNavModel(user: MeResponse): NavModel {
     macro:       { to: '/macro',             label: 'Macro',              icon: LayoutGrid,     group: 'inicio',      badge: errorCount,      tone: 'red' },
     calendario:  { to: '/calendario',        label: 'Calendario',         icon: CalendarDays,   group: 'inicio' },
     novedades:   { to: '/novedades',         label: 'Novedades',          icon: Megaphone,      group: 'inicio' },
+    archivos:    { to: '/archivos',          label: 'Archivos',           icon: FolderOpen,     group: 'inicio' },
     eventos:     { to: '/eventos',           label: 'Eventos',            icon: Calendar,       group: 'eventos' },
     rental:      { to: '/materiales-rental', label: 'Ítems de Rental',    icon: Boxes,          group: 'eventos' },
     presupuestos:{ to: '/presupuestos',      label: 'Presupuestos',       icon: Calculator,     group: 'eventos' },
@@ -202,6 +203,8 @@ export function useNavModel(user: MeResponse): NavModel {
     esAdmin && (user.puedeCambiarEmpresa || user.puedeVerMacro) && I.macro,
     I.calendario,
     conLectura && I.novedades,
+    // Repositorio de archivos: documentación de la empresa y búsqueda en todo
+    conLectura && I.archivos,
     // Eventos
     I.eventos,
     // Presupuestación (Costo Real, DOS57) — sólo ADMIN con DOS57 activa o admin global

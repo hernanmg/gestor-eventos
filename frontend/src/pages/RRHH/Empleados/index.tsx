@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import ArchivosPanel from '@/components/archivos/ArchivosPanel';
+import { useSearchParams } from 'react-router-dom';
 import { Plus, Pencil, Trash2, X, Upload, FileSpreadsheet, CheckCircle2, AlertTriangle } from 'lucide-react';
 import {
   useEmpleados, useEmpleado, useCreateEmpleado, useUpdateEmpleado, useDeleteEmpleado, useJornadasEmpleado,
@@ -685,7 +687,7 @@ function EmpleadoDrawer({ empleadoId, onClose, onVerJornadas, onVerLiquidaciones
   onVerLiquidaciones: (id: number) => void;
 }) {
   const { data: empleado, isLoading } = useEmpleado(empleadoId);
-  const [tab, setTab] = useState<'personal' | 'bancarios' | 'historial' | 'asistencia' | 'uniformes'>('personal');
+  const [tab, setTab] = useState<'personal' | 'bancarios' | 'historial' | 'asistencia' | 'uniformes' | 'documentos'>('personal');
   const { data: acuerdo } = useAcuerdoEmpleado(empleadoId);
 
   return (
@@ -724,9 +726,9 @@ function EmpleadoDrawer({ empleadoId, onClose, onVerJornadas, onVerLiquidaciones
               variant="pill"
               value={tab}
               onChange={setTab}
-              items={(['personal', 'bancarios', 'historial', 'asistencia', 'uniformes'] as const).map(t => ({
+              items={(['personal', 'bancarios', 'historial', 'asistencia', 'uniformes', 'documentos'] as const).map(t => ({
                 key: t,
-                label: t === 'personal' ? 'Datos personales' : t === 'bancarios' ? 'Datos bancarios' : t === 'historial' ? 'Historial de convocatorias' : t === 'asistencia' ? 'Asistencia' : 'Uniformes',
+                label: t === 'personal' ? 'Datos personales' : t === 'bancarios' ? 'Datos bancarios' : t === 'historial' ? 'Historial de convocatorias' : t === 'asistencia' ? 'Asistencia' : t === 'uniformes' ? 'Uniformes' : 'Documentos',
               }))}
             />
 
@@ -750,6 +752,8 @@ function EmpleadoDrawer({ empleadoId, onClose, onVerJornadas, onVerLiquidaciones
               <HistorialTab empleado={empleado} />
             ) : tab === 'uniformes' ? (
               <UniformesTab empleado={empleado} />
+            ) : tab === 'documentos' ? (
+              <ArchivosPanel ambito="EMPLEADO" entidadId={empleado.id} compacto />
             ) : (
               <AsistenciaTab empleado={empleado} />
             )}
@@ -799,7 +803,9 @@ export default function EmpleadosTab({ onVerJornadas, onVerLiquidaciones }: {
 
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing]       = useState<Empleado | null>(null);
-  const [drawerId, setDrawerId]     = useState<number | null>(null);
+  // /rrhh?empleado=ID abre el legajo (links del repositorio de archivos)
+  const [searchParamsEmp] = useSearchParams();
+  const [drawerId, setDrawerId]     = useState<number | null>(() => Number(searchParamsEmp.get('empleado')) || null);
   const [importarFormOpen, setImportarFormOpen] = useState(false);
   const [padronOpen, setPadronOpen] = useState(false);
   const { user } = useAuth();

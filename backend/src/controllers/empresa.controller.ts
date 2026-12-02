@@ -2,6 +2,7 @@ import type { Request, Response } from 'express';
 import multer from 'multer';
 import { z } from 'zod';
 import { prisma } from '../lib/prisma';
+import { nombreArchivoUtf8 } from '../lib/nombreArchivo';
 
 // ── Multer logo ───────────────────────────────────────────────────────────────
 
@@ -105,7 +106,7 @@ export async function updateLogo(req: Request, res: Response) {
     where: { id },
     data: {
       logo_data:   req.file.buffer,
-      logo_nombre: req.file.originalname,
+      logo_nombre: nombreArchivoUtf8(req.file.originalname),
       logo_mime:   req.file.mimetype,
       updated_by:  req.user!.id,
     },

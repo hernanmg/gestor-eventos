@@ -348,6 +348,7 @@ model Empresa {
   crucesMaterial         CruceMaterial[]
   coberturasEmpleado     CoberturaEmpleado[]
   cuotasSeguroVehiculo   CuotaSeguroVehiculo[]
+  archivos               Archivo[]
 }
 
 // ─── USUARIOS ─────────────────────────────────────────────────────────────────
@@ -510,6 +511,7 @@ model Evento {
   compras                CompraEvento[]
   novedades              Novedad[]
   bitacorasArmado        BitacoraArmado[]
+  archivos               Archivo[]
 }
 
 // ─── RUBROS (categorías configurables de egresos/ingresos) ───────────────────
@@ -1089,6 +1091,7 @@ model Proveedor {
   novedades         Novedad[]
   chequesEndosados  ChequeRecibido[]
   rubrosHabitual    Rubro[]           @relation("RubroProveedorHabitual")
+  archivos          Archivo[]
 }
 
 // ─── ÓRDENES DE COMPRA ────────────────────────────────────────────────────────
@@ -2079,6 +2082,7 @@ model Factura {
   pagos          PagoFactura[]
   ordenesPago    OrdenPagoFactura[]
   movimientosCCC MovimientoCCC[]
+  archivos       Archivo[]
 }
 
 model PagoFactura {
@@ -2336,6 +2340,7 @@ model Empleado {
   novedades             Novedad[]
   premios_puntuales     PremioPuntual[]
   coberturas            CoberturaEmpleado[]
+  archivos              Archivo[]
 }
 
 model Jornada {
@@ -4691,6 +4696,66 @@ model FotoBitacoraArmado {
   deleted_at  DateTime?
 
   @@index([bitacora_id])
+}
+
+// ─── REPOSITORIO DE ARCHIVOS ─────────────────────────────────────────────────
+// Carpetas por evento, proveedor, factura y empleado (contratos, planos, fotos,
+// videos, seguros, gráfica) y la documentación general de la empresa
+// (Especificación §38, carpeta del evento de Flor, entrevista Mayra). La
+// "carpeta" es el ámbito + la entidad; la categoría hace de subcarpeta.
+// El contenido no vive en esta tabla: según `almacen` está en ContenidoArchivo
+// (base), en disco (`clave` = ruta relativa a ARCHIVOS_DIR) o es un enlace
+// externo (`url`, para videos pesados que ya están en Drive o YouTube).
+// Confidencial = sólo ADMIN y quien lo subió (DNI de socios, contratos).
+enum AmbitoArchivo {
+  EMPRESA
+  EVENTO
+  PROVEEDOR
+  FACTURA
+  EMPLEADO
+}
+
+model Archivo {
+  id           Int               @id @default(autoincrement())
+  empresa_id   Int
+  empresa      Empresa           @relation(fields: [empresa_id], references: [id])
+  ambito       AmbitoArchivo
+  evento_id    Int?
+  evento       Evento?           @relation(fields: [evento_id], references: [id])
+  proveedor_id Int?
+  proveedor    Proveedor?        @relation(fields: [proveedor_id], references: [id])
+  factura_id   Int?
+  factura      Factura?          @relation(fields: [factura_id], references: [id])
+  empleado_id  Int?
+  empleado     Empleado?         @relation(fields: [empleado_id], references: [id])
+  nombre       String
+  categoria    String // "Planos", "Contratos", "Fotos"… (texto libre con sugerencias)
+  descripcion  String?
+  confidencial Boolean           @default(false)
+  almacen      String // "db" | "disco" | "enlace"
+  clave        String? // ruta en disco (almacen = disco)
+  url          String? // enlace externo (almacen = enlace)
+  mime         String?
+  tamanio      Int               @default(0)
+  sha256       String? // para avisar si se sube dos veces el mismo archivo
+  contenido    ContenidoArchivo?
+  created_at   DateTime          @default(now())
+  updated_at   DateTime          @updatedAt
+  deleted_at   DateTime?
+  created_by   Int?
+  updated_by   Int?
+
+  @@index([empresa_id, ambito])
+  @@index([evento_id])
+  @@index([proveedor_id])
+  @@index([factura_id])
+  @@index([empleado_id])
+}
+
+model ContenidoArchivo {
+  archivo_id Int     @id
+  archivo    Archivo @relation(fields: [archivo_id], references: [id])
+  data       Bytes
 }
 
 // ─── AGENDA DE PAGOS FIJOS ───────────────────────────────────────────────────

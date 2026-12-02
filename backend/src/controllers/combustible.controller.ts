@@ -10,6 +10,7 @@ import { recalcularSaldoCCC } from '../lib/recalcularSaldoCCC';
 import { generateCombustibleExcel } from '../lib/combustibleExporter';
 import { importarPlanillaCombustible } from '../lib/combustibleImporter';
 import { parseFechaUTC } from './bitacoraViajes.controller';
+import { nombreArchivoUtf8 } from '../lib/nombreArchivo';
 
 export const uploadComprobante = multer({
   storage: multer.memoryStorage(),
@@ -282,7 +283,7 @@ export async function createCombustible(req: Request, res: Response) {
         pagos:               d.pagos ?? null,
         saldo:               d.saldo ?? null,
         comprobante_data:    req.file?.buffer       ?? null,
-        comprobante_nombre:  req.file?.originalname ?? null,
+        comprobante_nombre:  nombreArchivoUtf8(req.file?.originalname) ?? null,
         comprobante_mime:    req.file?.mimetype     ?? null,
         notas:               d.notas ?? null,
         created_by:          req.user!.id,
@@ -394,7 +395,7 @@ export async function updateCombustible(req: Request, res: Response) {
         ...(d.pagos                !== undefined && { pagos: d.pagos }),
         ...(d.saldo                !== undefined && { saldo: d.saldo }),
         ...(d.notas                !== undefined && { notas: d.notas }),
-        ...(req.file && { comprobante_data: req.file.buffer, comprobante_nombre: req.file.originalname, comprobante_mime: req.file.mimetype }),
+        ...(req.file && { comprobante_data: req.file.buffer, comprobante_nombre: nombreArchivoUtf8(req.file.originalname), comprobante_mime: req.file.mimetype }),
         ...((d.km_actual !== undefined || d.camion_id !== undefined || d.fecha !== undefined) && {
           km_actual: kmActualizado, km_anterior: kmAnterior, km_recorridos: kmRecorridos, rendimiento_lts_100km: rendimiento,
         }),

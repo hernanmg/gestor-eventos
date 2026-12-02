@@ -8,6 +8,7 @@ import {
   parsePlanillaMaterialesRental, claveMaterial, calcularLinea, PORCENTAJES_ALQUILER,
   type PorcentajeAlquiler, type ParseoMateriales,
 } from '../lib/materialesRentalImporter';
+import { nombreArchivoUtf8 } from '../lib/nombreArchivo';
 
 // Costo Real / Presupuestador — Nivel 1 (DOS57). Catálogo de materiales de
 // rental + presupuestos por evento. Todo filtra por la empresa activa de la
@@ -87,7 +88,7 @@ export async function importarMaterialesRental(req: Request, res: Response) {
     }
     await registrarAuditoria({
       usuarioId: req.user!.id, empresaId, accion: 'IMPORT', entidad: 'MaterialRental',
-      descripcion: `Importó catálogo de materiales de rental (${req.file!.originalname}) — ${creados} creados, ${actualizados} actualizados, TC ${parseo.tipo_cambio}`,
+      descripcion: `Importó catálogo de materiales de rental (${nombreArchivoUtf8(req.file!.originalname)}) — ${creados} creados, ${actualizados} actualizados, TC ${parseo.tipo_cambio}`,
       ip: req.ip, tx: tx as any,
     });
   }, { timeout: 120_000, maxWait: 10_000 });

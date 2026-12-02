@@ -3,6 +3,7 @@ import multer from 'multer';
 import { z } from 'zod';
 import type { Prisma, GravedadNovedad, EstadoNovedad } from '@prisma/client';
 import { prisma } from '../lib/prisma';
+import { nombreArchivoUtf8 } from '../lib/nombreArchivo';
 import { registrarAuditoria } from '../lib/auditoria';
 
 // ── Libro de novedades (pilar 10) ─────────────────────────────────────────────
@@ -383,7 +384,7 @@ export async function subirAdjuntos(req: Request, res: Response) {
   await prisma.$transaction(async tx => {
     for (const a of archivos) {
       await tx.adjuntoNovedad.create({
-        data: { novedad_id: id, nombre: a.originalname, mime: a.mimetype, tamanio: a.size, data: a.buffer, created_by: req.user!.id },
+        data: { novedad_id: id, nombre: nombreArchivoUtf8(a.originalname), mime: a.mimetype, tamanio: a.size, data: a.buffer, created_by: req.user!.id },
       });
     }
     await registrarAuditoria({

@@ -6,6 +6,7 @@ import { prisma } from '../lib/prisma';
 import { parseExcelFile } from '../lib/excelParser';
 import { recalcularSaldos, recalcularSaldosRubro } from '../lib/recalcularSaldos';
 import { withTenant } from '../lib/tenant';
+import { nombreArchivoUtf8 } from '../lib/nombreArchivo';
 
 // Mapeo de códigos de hoja del Excel histórico del cliente (10 hojas fijas) a
 // nombres de rubro en el nuevo modelo configurable. Configurable: si el admin
@@ -50,7 +51,7 @@ export async function preview(req: Request, res: Response) {
       orderBy: [{ tipo: 'asc' }, { orden: 'asc' }],
       select:  { codigo: true, tipo: true, numero: true },
     });
-    const result = parseExcelFile(req.file.buffer, req.file.originalname, tabs);
+    const result = parseExcelFile(req.file.buffer, nombreArchivoUtf8(req.file.originalname), tabs);
     res.json(result);
   } catch (err: any) {
     res.status(400).json({ error: 'Error al procesar el archivo', detail: err.message });

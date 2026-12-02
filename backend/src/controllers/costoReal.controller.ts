@@ -12,6 +12,7 @@ import { parseMatrizCostoReal } from '../lib/costoRealImporter';
 import { generateCostoRealExcel } from '../lib/costoRealExporter';
 import { datosPlanillasCampo, generarPlanillasCampo, leerPlanillasCampo } from '../lib/planillasCampo';
 import { normalizarTexto } from '../lib/costoReal';
+import { nombreArchivoUtf8 } from '../lib/nombreArchivo';
 
 // Costo real del evento (DOS57) — la matriz de Flor. Ver lib/costoReal.ts.
 // Acceso: ADMIN o quien tenga el permiso COSTO_REAL (Flor, OPERADOR).
@@ -313,7 +314,7 @@ export async function importarMatriz(req: Request, res: Response) {
     await registrarAuditoria({
       usuarioId: req.user!.id, empresaId: req.empresaId, accion: 'IMPORT', entidad: 'LineaCostoReal',
       eventoId: evento.id, tx: tx as any,
-      descripcion: `Costo real: importó la matriz "${req.file!.originalname}" (${out.creadas} líneas, $${total.toLocaleString('es-AR')})`,
+      descripcion: `Costo real: importó la matriz "${nombreArchivoUtf8(req.file!.originalname)}" (${out.creadas} líneas, $${total.toLocaleString('es-AR')})`,
     });
     return out;
   }, { timeout: 30_000 });
@@ -396,7 +397,7 @@ export async function importarPlanillasCampo(req: Request, res: Response) {
     await registrarAuditoria({
       usuarioId: req.user!.id, empresaId: req.empresaId, accion: 'IMPORT', entidad: 'LineaCostoReal',
       eventoId: evento.id, tx: tx as any,
-      descripcion: `Costo real: importó planillas de campo "${req.file!.originalname}" (${out.creadas} líneas)`,
+      descripcion: `Costo real: importó planillas de campo "${nombreArchivoUtf8(req.file!.originalname)}" (${out.creadas} líneas)`,
     });
     return out;
   }, { timeout: 30_000 });

@@ -7,6 +7,7 @@ import { prisma } from '../lib/prisma';
 import { withTenant } from '../lib/tenant';
 import { recalcularSaldoCCC } from '../lib/recalcularSaldoCCC';
 import { registrarAuditoria } from '../lib/auditoria';
+import { nombreArchivoUtf8 } from '../lib/nombreArchivo';
 
 // ── Multer (comprobante de pago) ─────────────────────────────────────────────
 
@@ -873,7 +874,7 @@ export async function pagarLinea(req: Request, res: Response) {
       fecha_pago:         parseFechaUTC(parsed.data.fecha_pago),
       ...(req.file && {
         comprobante_data:   req.file.buffer,
-        comprobante_nombre: req.file.originalname,
+        comprobante_nombre: nombreArchivoUtf8(req.file.originalname),
         comprobante_mime:   req.file.mimetype,
       }),
     },

@@ -9,6 +9,7 @@ import { parseFechaCalendario } from '../lib/vencimientos';
 import {
   esTemporal, aplicarStockCompraVenta, StockCruceNegativo, valoresCruce, leerPlanillaCruce, TIPO_CRUCE_LABEL,
 } from '../lib/cruceMaterial';
+import { nombreArchivoUtf8 } from '../lib/nombreArchivo';
 
 // ── Cruce de material con terceros (Depósito 5) ──────────────────────────────
 
@@ -259,7 +260,7 @@ export async function leerPlanilla(req: Request, res: Response) {
   if (!req.file) { res.status(400).json({ error: 'Se requiere un archivo Excel' }); return; }
   try {
     const hojas = await leerPlanillaCruce(req.file.buffer, req.empresaId!);
-    const archivo = Buffer.from(req.file.originalname ?? 'planilla', 'latin1').toString('utf8');
+    const archivo = nombreArchivoUtf8(req.file.originalname ?? 'planilla');
     const ya = await prisma.cruceMaterial.findMany({
       where: { empresa_id: req.empresaId!, deleted_at: null, estado: { not: 'ANULADO' }, import_key: { in: hojas.map(h => `${archivo}|${h.hoja}`) } },
       select: { id: true, import_key: true },

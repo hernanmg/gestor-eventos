@@ -9,6 +9,7 @@ import { convertirARS } from '../lib/convertirARS';
 import { registrarAuditoria } from '../lib/auditoria';
 import { procesarComprobantesEmitidos } from '../lib/comprobantesEmitidosImporter';
 import { CUIT_DOS57_FALLBACK } from './remitos.controller';
+import { nombreArchivoUtf8 } from '../lib/nombreArchivo';
 
 // ── Multer PDF ────────────────────────────────────────────────────────────────
 
@@ -662,7 +663,7 @@ export async function uploadPdfFactura(req: Request, res: Response) {
     where: { id },
     data: {
       pdf_data:      req.file.buffer,
-      pdf_nombre:    req.file.originalname,
+      pdf_nombre:    nombreArchivoUtf8(req.file.originalname),
       pdf_mime_type: req.file.mimetype,
       pdf_tamanio:   req.file.size,
       updated_by:    req.user!.id,
@@ -682,7 +683,7 @@ export async function importarComprobantesAfip(req: Request, res: Response) {
   // DOS57 todavía no tiene el CUIT cargado en Configuración de empresa (mismo fallback que los remitos).
   const cuitEmpresa = empresa?.cuit ?? (/dos\s?57/i.test(empresa?.nombre ?? '') ? CUIT_DOS57_FALLBACK : null);
   try {
-    const nombre = Buffer.from(req.file.originalname, 'latin1').toString('utf8');
+    const nombre = nombreArchivoUtf8(req.file.originalname);
     res.json(await procesarComprobantesEmitidos(req.file.buffer, nombre, req.empresaId!, req.user!.id, aplicar, cuitEmpresa));
   } catch (err: any) {
     res.status(400).json({ error: err.message ?? 'Error al procesar el archivo' });

@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { EstadoPlanAFIP, EstadoPrestamo } from '@prisma/client';
 import { prisma } from '../lib/prisma';
 import { withTenant } from '../lib/tenant';
+import { nombreArchivoUtf8 } from '../lib/nombreArchivo';
 
 // ── Multer (documentos) ──────────────────────────────────────────────────────
 
@@ -334,7 +335,7 @@ export async function subirDocumentoPlanAFIP(req: Request, res: Response) {
   const doc = await prisma.documentoPlanAFIP.create({
     data: {
       plan_id:      planId,
-      nombre:       nombre?.trim() || req.file.originalname,
+      nombre:       nombre?.trim() || nombreArchivoUtf8(req.file.originalname),
       descripcion:  descripcion || null,
       archivo_data: req.file.buffer,
       archivo_mime: req.file.mimetype,
@@ -706,7 +707,7 @@ export async function subirDocumentoPrestamo(req: Request, res: Response) {
   const doc = await prisma.documentoPrestamo.create({
     data: {
       prestamo_id:  prestamoId,
-      nombre:       nombre?.trim() || req.file.originalname,
+      nombre:       nombre?.trim() || nombreArchivoUtf8(req.file.originalname),
       descripcion:  descripcion || null,
       archivo_data: req.file.buffer,
       archivo_mime: req.file.mimetype,

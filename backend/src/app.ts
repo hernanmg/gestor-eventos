@@ -65,6 +65,7 @@ import excedenteHorasRouter from './routes/excedenteHoras';
 import resumenPagosRouter from './routes/resumenPagos';
 import novedadesRouter from './routes/novedades';
 import bitacoraArmadoRouter from './routes/bitacoraArmado';
+import archivosRouter from './routes/archivos';
 
 const app = express();
 
@@ -181,6 +182,7 @@ app.use('/api/tarjeta-corporativa', tarjetaCorporativaRouter);
 app.use('/api/excedente-horas',     excedenteHorasRouter);
 app.use('/api/resumen-pagos',       resumenPagosRouter);
 app.use('/api/novedades',           novedadesRouter);
+app.use('/api/archivos',            archivosRouter);
 
 app.use(errorHandler);
 

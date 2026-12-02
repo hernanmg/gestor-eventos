@@ -10,6 +10,7 @@ import { parseFechaCalendario } from '../lib/vencimientos';
 import multer from 'multer';
 import * as XLSX from 'xlsx';
 import { importarChequesBanco } from '../lib/chequesBancoImporter';
+import { nombreArchivoUtf8 } from '../lib/nombreArchivo';
 
 // ── Cheques emitidos de la empresa, por banco (Mayra) ────────────────────────
 // Mismo modelo Echeq que la pestaña del evento: acá se ven todos, tengan o no
@@ -440,7 +441,7 @@ export async function importarCheques(req: Request, res: Response) {
     await registrarAuditoria({
       usuarioId: req.user!.id, empresaId, accion: 'IMPORT', entidad: 'Echeq',
       descripcion: `Importó planilla de cheques (${resultado.bancos.join(', ')}) — ${resultado.creados} nuevos, ${resultado.actualizados} actualizados, ${resultado.vinculados} vinculados`,
-      datosDespues: { bancos: resultado.bancos, creados: resultado.creados, actualizados: resultado.actualizados, vinculados: resultado.vinculados, hojas: resultado.hojas.map(h => h.hoja), archivo: req.file.originalname },
+      datosDespues: { bancos: resultado.bancos, creados: resultado.creados, actualizados: resultado.actualizados, vinculados: resultado.vinculados, hojas: resultado.hojas.map(h => h.hoja), archivo: nombreArchivoUtf8(req.file.originalname) },
       ip: req.ip, tx: prisma as any,
     });
   }

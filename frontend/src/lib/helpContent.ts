@@ -284,7 +284,7 @@ const help: Record<string, HelpContent> = {
     secciones: [
       {
         titulo: 'Pestañas disponibles',
-        contenido: 'Resumen, Ficha, Producción, Egresos (por rubro), Ingresos, Caja, Stock, Comidas, Facturas a Pagar, Facturas a Cobrar, Auditoría. Los eventos en modalidad centro de costos muestran la pestaña Centro de costos en lugar de Egresos, Ingresos, Caja, Conciliatoria y Echeqs. Los de DOS57 en modalidad operativa muestran Operación, Bitácora y Costo real, y no muestran Ingresos, Conciliatoria ni Echeqs. Para eventos informales: Resumen, Caja, Stock, Comidas.',
+        contenido: 'Resumen, Ficha, Producción, Egresos (por rubro), Ingresos, Caja, Stock, Comidas, Facturas a Pagar, Facturas a Cobrar, Auditoría. Los eventos en modalidad centro de costos muestran la pestaña Centro de costos en lugar de Egresos, Ingresos, Caja, Conciliatoria y Echeqs. Todos tienen además la pestaña Archivos (planos, contratos, fotos, videos). Los de DOS57 en modalidad operativa muestran Operación, Bitácora y Costo real, y no muestran Ingresos, Conciliatoria ni Echeqs. Para eventos informales: Resumen, Caja, Stock, Comidas.',
       },
       {
         titulo: 'Centro de costos o flujo de caja completo',
@@ -342,6 +342,10 @@ const help: Record<string, HelpContent> = {
           { texto: 'Caja Global',       ruta: '/caja' },
           { texto: 'Calendario',        ruta: '/calendario' },
         ],
+      },
+      {
+        titulo: 'Archivos del evento',
+        contenido: 'La pestaña Archivos es la carpeta del evento: planos, contratos, fotos, videos, seguros, gráfica, remitos y permisos, ordenados por categoría. "Subir" para cargar archivos, "Enlace" para un video o una carpeta de Drive. Lo mismo aparece en la pantalla Archivos, donde se busca en todos los eventos a la vez.',
       },
     ],
   },
@@ -436,6 +440,10 @@ const help: Record<string, HelpContent> = {
           { texto: 'orden de pago', ruta: '/ordenes-pago' },
           ', se ve cuál, en qué estado y por cuánto. Los pagos que genera la orden aparecen en la lista de pagos con su número de orden.',
         ],
+      },
+      {
+        titulo: 'Otros archivos',
+        contenido: 'Además del PDF de la factura, en "Otros archivos" se suben el remito, la orden firmada o cualquier comprobante que la acompañe.',
       },
     ],
   },
@@ -629,6 +637,34 @@ const help: Record<string, HelpContent> = {
           '. Los pagos fijos pendientes también aparecen en el Calendario.',
         ],
         veTambien: [{ texto: 'Calendario', ruta: '/calendario' }, { texto: 'Cheques', ruta: '/cheques' }],
+      },
+    ],
+  },
+
+  // ── Repositorio de archivos (pilar 11) ──────────────────────────────────────
+  '/archivos': {
+    titulo: 'Archivos',
+    descripcion: 'Los papeles de siempre en un solo lugar: lo de cada evento, proveedor, factura y empleado, y la documentación general de la empresa. Reemplaza las carpetas sueltas de Drive y lo que se pasa por WhatsApp.',
+    secciones: [
+      {
+        titulo: 'Dónde se sube cada cosa',
+        contenido: 'Lo de un evento (planos, contratos, fotos, videos, seguros, gráfica) se sube en la pestaña Archivos del evento; lo de un proveedor, en su ficha (pestaña Archivos); lo de una factura, en su detalle ("Otros archivos"); lo de una persona, en su legajo de RRHH (pestaña Documentos). En esta pantalla, "Documentación de la empresa" guarda lo general: contrato constitutivo, DNI de los socios, constancias de AFIP e Ingresos Brutos, resúmenes del banco y de FIMA, organigrama y manual de funciones.',
+      },
+      {
+        titulo: 'Subir y ordenar',
+        contenido: '"Subir": elegí uno o varios archivos (hasta 10 por vez y 25 MB cada uno) y la categoría, que funciona como subcarpeta (Planos, Contratos, Fotos…, o escribí otra). Si el mismo archivo ya está en esa carpeta, no se vuelve a subir y te avisa. En la categoría Fotos, las fotos del celular se achican solas; en las demás se guardan como están, para no perder detalle de un plano.\nPara un video grande o una carpeta compartida, usá "Enlace" y pegá la dirección de Drive o YouTube.',
+      },
+      {
+        titulo: 'Confidencial',
+        contenido: 'Lo marcado como confidencial (candado) sólo lo ven los administradores y quien lo subió. En la documentación de la empresa y en los legajos arranca tildado. No subas claves ni fotos de tarjetas con el número completo.',
+      },
+      {
+        titulo: 'Buscar en todo',
+        contenido: 'Busca por nombre del archivo, categoría, descripción, y también por el evento, proveedor, empleado o número de factura al que pertenece; se puede filtrar por tipo de carpeta. Cada resultado tiene el link a su pantalla. Las fotos y los PDF se ven sin descargarlos; el resto se descarga con su nombre original.',
+      },
+      {
+        titulo: 'Borrar',
+        contenido: 'Un archivo borrado deja de verse pero no se pierde: queda registrado en Auditoría quién lo borró y se puede recuperar si hace falta.',
       },
     ],
   },
@@ -893,6 +929,10 @@ const help: Record<string, HelpContent> = {
         titulo: 'En los eventos',
         contenido: 'Los egresos de los eventos cargados a este proveedor y los echeqs que se le dieron. Un echeq sin evento lleva a Cheques.',
       },
+      {
+        titulo: 'Archivos del proveedor',
+        contenido: 'En la pestaña Archivos se guardan sus contratos, constancias (AFIP, Ingresos Brutos), seguros y presupuestos. Las constancias se pueden buscar después desde la pantalla Archivos.',
+      },
     ],
   },
 
@@ -1032,6 +1072,10 @@ const help: Record<string, HelpContent> = {
         titulo: 'Pre-aprobación, aprobación y pago',
         contenido: 'Tildá las liquidaciones y usá "Pedido de transferencias": el sistema arma el mensaje con titular, CUIT, CBU, alias, importe y concepto, listo para copiar y mandarle a Matías por WhatsApp; al copiarlo quedan pre-aprobadas. Cuando Matías aprueba, "Aprobar" (de a una o todas las tildadas). Al pagar, "Registrar pago": elegís la cuenta de la que sale, la fecha y el comprobante; queda como gasto en esa cuenta y la liquidación pasa a Pagada. El PDF individual sigue en cada fila.',
       },
+      {
+        titulo: 'Documentos del legajo',
+        contenido: 'En el legajo de cada persona, la pestaña Documentos guarda su contrato, DNI, certificados médicos y capacitaciones. Arrancan como confidenciales: sólo los ven los administradores y quien los subió.',
+      },
     ],
     links: [
       { label: 'Seguro del personal (ART / AP)', ruta: '/seguros-personal' },
@@ -1105,6 +1149,10 @@ const help: Record<string, HelpContent> = {
       {
         titulo: 'Tipos y avisos',
         contenido: 'El administrador define los tipos (flota, material, personal, proveedor, cliente, clima, otro, o los que hagan falta), su color y a quién avisar de las graves de cada uno. Un tipo que ya no se usa se desactiva: deja de ofrecerse al cargar, pero las novedades viejas lo conservan.',
+      },
+      {
+        titulo: 'Bitácora del armado',
+        contenido: 'Lo que se armó cada día de un evento (con fotos) no va como novedad: se carga en la pestaña Bitácora del evento (DOS57). Lo que salió mal en el armado (una rotura, un faltante, un accidente) sí se carga además como novedad, para que le llegue el aviso a quien corresponde.',
       },
     ],
   },
@@ -1203,6 +1251,10 @@ const help: Record<string, HelpContent> = {
           + 'VIEWER — Solo lectura. Ve todo lo que ve el Operador pero no puede cargar ni modificar nada.\n\n'
           + 'JORNALERO — Acceso mínimo. Solo puede cargar sus propias jornadas y ver su asignación en el Parte Diario del día.\n\n'
           + 'PAÑOLERO — Acceso al pañol. Solo puede gestionar las salidas y devoluciones del pañol.',
+      },
+      {
+        titulo: 'Copias de seguridad',
+        contenido: 'La base de datos tiene una copia de seguridad automática todos los días, y antes de cada actualización del sistema se hace una copia más y se prueba que se pueda recuperar completa. Si se borró o se cargó mal algo importante, avisá cuanto antes: se puede recuperar desde la copia, y Auditoría muestra quién cambió qué y cuándo.',
       },
     ],
   },

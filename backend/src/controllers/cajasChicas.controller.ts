@@ -5,6 +5,7 @@ import { registrarAuditoria } from '../lib/auditoria';
 import { recalcularSaldosCaja } from '../lib/recalcularSaldos';
 import { normTexto } from '../lib/pedidosMaterialImporter';
 import { parseCajasChicas, type BloqueCajaChica } from '../lib/cajasChicasImporter';
+import { nombreArchivoUtf8 } from '../lib/nombreArchivo';
 
 // Cajas chicas de Enjoy (docs/especificaciones/CAJAS  2026.xlsx) → una
 // CuentaBancaria EFECTIVO sin evento por rendición (persona + mes), con sus
@@ -107,7 +108,7 @@ export async function importarCajasChicas(req: Request, res: Response) {
 
   if (esPreview) { res.json({ preview: true, ...resumen, bloques: salida }); return; }
 
-  const nombreArchivo = req.file.originalname ?? 'planilla de cajas chicas';
+  const nombreArchivo = nombreArchivoUtf8(req.file.originalname) ?? 'planilla de cajas chicas';
   await prisma.$transaction(async tx => {
     for (const b of aImportar) {
       const totales = b.totales_planilla;

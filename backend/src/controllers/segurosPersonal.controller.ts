@@ -7,6 +7,7 @@ import { registrarAuditoria } from '../lib/auditoria';
 import { withTenant } from '../lib/tenant';
 import { estadoVencimiento, hoyUTC, parseFechaCalendario } from '../lib/vencimientos';
 import { claveAseguradora } from '../lib/aseguradoras';
+import { nombreArchivoUtf8 } from '../lib/nombreArchivo';
 
 // ── Seguro del personal (ART / AP) ───────────────────────────────────────────
 // Pólizas de cada empresa + en qué póliza está anotado cada empleado, con alta
@@ -88,7 +89,7 @@ export async function createPolizaPersonal(req: Request, res: Response) {
       tipo: d.tipo, aseguradora: d.aseguradora,
       numero_poliza: d.numero_poliza ?? null, productor: d.productor ?? null, productor_contacto: d.productor_contacto ?? null,
       fecha_inicio: f.inicio ?? null, fecha_vencimiento: f.venc ?? null, notas: d.notas ?? null,
-      documento_data: req.file?.buffer ?? null, documento_nombre: req.file?.originalname ?? null, documento_mime: req.file?.mimetype ?? null,
+      documento_data: req.file?.buffer ?? null, documento_nombre: nombreArchivoUtf8(req.file?.originalname) ?? null, documento_mime: req.file?.mimetype ?? null,
       created_by: req.user!.id,
     },
   });
@@ -121,7 +122,7 @@ export async function updatePolizaPersonal(req: Request, res: Response) {
       ...(f.inicio             !== undefined && { fecha_inicio: f.inicio }),
       ...(f.venc               !== undefined && { fecha_vencimiento: f.venc }),
       ...(d.notas              !== undefined && { notas: d.notas }),
-      ...(req.file && { documento_data: req.file.buffer, documento_nombre: req.file.originalname, documento_mime: req.file.mimetype }),
+      ...(req.file && { documento_data: req.file.buffer, documento_nombre: nombreArchivoUtf8(req.file.originalname), documento_mime: req.file.mimetype }),
     },
   });
   await registrarAuditoria({

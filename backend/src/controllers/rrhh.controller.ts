@@ -9,6 +9,7 @@ import { renderPDF } from '../lib/pdfExporter';
 import { templateLiquidacion } from '../lib/pdfTemplates/liquidacion';
 import { RUBROS_SISTEMA } from '../lib/rubrosConstants';
 import { calcularMontoJornada, HORAS_BASE_LINEAL } from '../lib/calcularLiquidacion';
+import { nombreArchivoUtf8 } from '../lib/nombreArchivo';
 
 const CATEGORIAS_EMPLEADO = [
   'CAPITAN', 'ARMADOR', 'CHOFER', 'ADMINISTRATIVO', 'TECNICO',
@@ -1211,7 +1212,7 @@ export async function pagarLiquidaciones(req: Request, res: Response) {
             haber:          liq.total_a_cobrar,
             orden:          (last?.orden ?? 0) + 1,
             liquidacion_id: id,
-            ...(req.file && { comprobante_data: req.file.buffer, comprobante_nombre: req.file.originalname, comprobante_mime: req.file.mimetype }),
+            ...(req.file && { comprobante_data: req.file.buffer, comprobante_nombre: nombreArchivoUtf8(req.file.originalname), comprobante_mime: req.file.mimetype }),
             created_by:     req.user!.id,
             updated_by:     req.user!.id,
           },
@@ -1252,7 +1253,7 @@ export async function subirComprobanteLiquidacion(req: Request, res: Response) {
   if (!mov) { res.status(404).json({ error: 'La liquidación todavía no tiene un pago registrado' }); return; }
   await prisma.movimientoCaja.update({
     where: { id: mov.id },
-    data:  { comprobante_data: req.file.buffer, comprobante_nombre: req.file.originalname, comprobante_mime: req.file.mimetype, updated_by: req.user!.id },
+    data:  { comprobante_data: req.file.buffer, comprobante_nombre: nombreArchivoUtf8(req.file.originalname), comprobante_mime: req.file.mimetype, updated_by: req.user!.id },
   });
   res.json({ ok: true });
 }

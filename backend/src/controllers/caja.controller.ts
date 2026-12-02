@@ -7,6 +7,7 @@ import { recalcularSaldosCaja } from '../lib/recalcularSaldos';
 import { registrarAuditoria } from '../lib/auditoria';
 import { withTenant } from '../lib/tenant';
 import { vincularCombustibleCaja, sincronizarCargaDeCaja, ErrorCombustibleCaja } from '../lib/combustibleCaja';
+import { nombreArchivoUtf8 } from '../lib/nombreArchivo';
 
 // Comprobante de un movimiento de caja cargado desde la vista de Andrea (Caja
 // del mes) — mismo patrón que uploadDocumento en afipPrestamos.controller.ts.
@@ -592,7 +593,7 @@ export async function createMovimientoCaja(req: Request, res: Response) {
         categoria_andrea:   parsed.data.categoria_andrea ?? null,
         responsable_nombre: parsed.data.responsable_nombre ?? null,
         referencia:         parsed.data.referencia ?? null,
-        ...(req.file && { comprobante_data: req.file.buffer, comprobante_nombre: req.file.originalname, comprobante_mime: req.file.mimetype }),
+        ...(req.file && { comprobante_data: req.file.buffer, comprobante_nombre: nombreArchivoUtf8(req.file.originalname), comprobante_mime: req.file.mimetype }),
         orden:            (last?.orden ?? 0) + 1,
         created_by:       req.user!.id,
         updated_by:       req.user!.id,

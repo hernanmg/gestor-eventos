@@ -3708,6 +3708,35 @@ export interface PlantillaTareas {
   tareas:     { actividad: string; fase: FaseEvento }[];
 }
 
+// ── Repositorio de archivos (pilar 11) ────────────────────────────────────────
+
+export type AmbitoArchivo = 'EMPRESA' | 'EVENTO' | 'PROVEEDOR' | 'FACTURA' | 'EMPLEADO';
+
+export interface ArchivoRepo {
+  id:           number;
+  ambito:       AmbitoArchivo;
+  nombre:       string;
+  categoria:    string;
+  descripcion:  string | null;
+  confidencial: boolean;
+  es_enlace:    boolean;
+  url:          string | null;
+  mime:         string | null;
+  tamanio:      number;
+  created_at:   string;
+  subido_por:   string | null;
+  puede_editar: boolean;
+  duenio:       { id: number | null; nombre: string; ruta: string } | null;
+}
+
+export interface ResumenArchivos {
+  almacen:     'db' | 'disco';
+  max_mb:      number;
+  por_ambito:  { ambito: AmbitoArchivo; cantidad: number; bytes: number }[];
+  total_bytes: number;
+  categorias:  Record<AmbitoArchivo, string[]>;
+}
+
 // ── Bitácora del armado (pilar 10, DOS57) ────────────────────────────────────
 
 export interface FotoBitacora { id: number; nombre: string; mime: string; tamanio: number; created_at: string }

@@ -7,6 +7,7 @@ import { prisma } from '../lib/prisma';
 import { withTenant } from '../lib/tenant';
 import { registrarAuditoria } from '../lib/auditoria';
 import { importarPlanillaSiniestros } from '../lib/siniestrosImporter';
+import { nombreArchivoUtf8 } from '../lib/nombreArchivo';
 
 export const uploadDocumentoSiniestro = multer({
   storage: multer.memoryStorage(),
@@ -265,7 +266,7 @@ export async function subirDocumentoSiniestro(req: Request, res: Response) {
   const doc = await prisma.documentoSiniestro.create({
     data: {
       siniestro_id: siniestroId,
-      nombre:       nombre?.trim() || req.file.originalname,
+      nombre:       nombre?.trim() || nombreArchivoUtf8(req.file.originalname),
       descripcion:  descripcion || null,
       archivo_data: req.file.buffer,
       archivo_mime: req.file.mimetype,

@@ -33,6 +33,7 @@ import CentroCostosTab from './CentroCostos';
 import CostoRealTab, { ResumenCostoReal } from './CostoReal';
 import OperacionTab from './Operacion';
 import BitacoraTab from './Bitacora';
+import ArchivosPanel from '@/components/archivos/ArchivosPanel';
 import { tienePermiso } from '@/lib/permisos';
 import { FEATURES } from '@/lib/features';
 import { EMPRESAS } from '@/lib/empresasConstants';
@@ -244,7 +245,7 @@ function AuditoriaTab({ eventoId }: { eventoId: number }) {
   );
 }
 
-type MainTab = 'RESUMEN' | 'NOVEDADES' | 'OPERACION' | 'BITACORA' | 'FICHA' | 'PRODUCCION' | 'CENTRO_COSTOS' | 'COSTO_REAL' | 'EGRESO' | 'INGRESO' | 'CAJA' | 'CONCILIATORIA' | 'ECHEQS' | 'STOCK' | 'FACTURAS' | 'A_COBRAR' | 'COMIDAS' | 'CORTESIAS' | 'LOGISTICA' | 'AUDITORIA';
+type MainTab = 'RESUMEN' | 'NOVEDADES' | 'OPERACION' | 'BITACORA' | 'ARCHIVOS' | 'FICHA' | 'PRODUCCION' | 'CENTRO_COSTOS' | 'COSTO_REAL' | 'EGRESO' | 'INGRESO' | 'CAJA' | 'CONCILIATORIA' | 'ECHEQS' | 'STOCK' | 'FACTURAS' | 'A_COBRAR' | 'COMIDAS' | 'CORTESIAS' | 'LOGISTICA' | 'AUDITORIA';
 
 // adminOnly: Facturas, Auditoría, Conciliatoria y Echeqs son exclusivas de
 // ADMIN — OPERADOR/VIEWER sólo ven Resumen/Ficha/Egresos/Ingresos/Caja/Stock/
@@ -277,6 +278,8 @@ const MAIN_TABS_ALL: { key: MainTab; label: string; adminOnly?: boolean }[] = [
   // Bitácora de viajes + cargas de combustible del evento (ADMIN/OPERADOR,
   // igual que /flota y /combustible). Reemplaza al viejo tab "Combustible".
   { key: 'LOGISTICA',     label: 'Logística'     },
+  // Repositorio: planos, contratos, fotos, videos, seguros y gráfica del evento
+  { key: 'ARCHIVOS',      label: 'Archivos'      },
   { key: 'FACTURAS',      label: 'Facturas',      adminOnly: true },
   { key: 'A_COBRAR',      label: 'A Cobrar',      adminOnly: true },
   { key: 'AUDITORIA',     label: 'Auditoría',     adminOnly: true },
@@ -287,7 +290,7 @@ const MAIN_TAB_KEYS: MainTab[] = MAIN_TABS_ALL.map(t => t.key);
 // Evento informal (carga rápida, sin presupuesto) — no tiene ficha, socios ni
 // rubros configurados, así que Ficha/Conciliatoria/Echeqs/Egresos/Ingresos/
 // Facturas/A-Cobrar/Auditoría no aplican. Ver banner "¿Se factura?" abajo.
-const INFORMAL_TABS: MainTab[] = ['RESUMEN', 'NOVEDADES', 'CAJA', 'STOCK', 'COMIDAS', 'LOGISTICA'];
+const INFORMAL_TABS: MainTab[] = ['RESUMEN', 'NOVEDADES', 'CAJA', 'STOCK', 'COMIDAS', 'LOGISTICA', 'ARCHIVOS'];
 
 // Modalidad centro de costos (Evento.modalidad): sólo los eventos grandes (TC,
 // Lecap, Monster) llevan el flujo de caja completo; el resto se maneja con la
@@ -596,6 +599,10 @@ export default function EventoPage() {
 
         {mainTab === 'OPERACION' && (
           <OperacionTab eventoId={eventoId} canEdit={canEdit} onIrA={setMainTab} />
+        )}
+
+        {mainTab === 'ARCHIVOS' && (
+          <ArchivosPanel ambito="EVENTO" entidadId={eventoId} titulo="Archivos del evento" />
         )}
 
         {mainTab === 'BITACORA' && (

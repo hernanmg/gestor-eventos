@@ -9,6 +9,7 @@ import { sincronizarMovimientoExtra } from '../lib/extrasEvento';
 import { matchRubro } from '../lib/pedidosMaterialImporter';
 import { parseCentroCostosKM, type FilaKM } from '../lib/centroCostosImporter';
 import { buscarProveedorPorNombre } from './fichaEvento.controller';
+import { nombreArchivoUtf8 } from '../lib/nombreArchivo';
 
 // POST /api/eventos/:id/centro-costos/importar?preview=true|false
 // Body (multipart): archivo + asignaciones (JSON opcional { [clave]: rubro_id | 0 })
@@ -307,7 +308,7 @@ export async function importarCentroCostosKM(req: Request, res: Response) {
       entidad:     'Evento',
       entidadId:   evento.id,
       eventoId:    evento.id,
-      descripcion: `Importó el centro de costos "${req.file!.originalname}": ${resumen.crear} líneas nuevas, ${resumen.actualizar} actualizadas, ${resumen.completar_ficha} completadas desde la Ficha${resumen.omitidas ? `, ${resumen.omitidas} sin importar` : ''}`,
+      descripcion: `Importó el centro de costos "${nombreArchivoUtf8(req.file!.originalname)}": ${resumen.crear} líneas nuevas, ${resumen.actualizar} actualizadas, ${resumen.completar_ficha} completadas desde la Ficha${resumen.omitidas ? `, ${resumen.omitidas} sin importar` : ''}`,
       tx:          tx as Prisma.TransactionClient,
     });
   }, { timeout: 120_000 });

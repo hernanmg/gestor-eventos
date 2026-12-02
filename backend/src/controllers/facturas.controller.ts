@@ -7,6 +7,7 @@ import { recalcularSaldos, recalcularSaldosRubro } from '../lib/recalcularSaldos
 import { registrarAuditoria } from '../lib/auditoria';
 import { withTenant } from '../lib/tenant';
 import { convertirARS } from '../lib/convertirARS';
+import { nombreArchivoUtf8 } from '../lib/nombreArchivo';
 
 // ── Multer PDF ────────────────────────────────────────────────────────────────
 
@@ -283,7 +284,7 @@ export async function create(req: Request, res: Response) {
   console.log('[Factura] create body:', body);
   console.log('[Factura] PDF recibido:', {
     tiene_pdf: !!req.file,
-    nombre:    req.file?.originalname,
+    nombre:    nombreArchivoUtf8(req.file?.originalname),
     tamanio:   req.file?.size,
     mime:      req.file?.mimetype,
   });
@@ -306,7 +307,7 @@ export async function create(req: Request, res: Response) {
   }
 
   const pdfData: Buffer | undefined  = req.file?.buffer;
-  const pdfNombre: string | undefined = req.file?.originalname;
+  const pdfNombre: string | undefined = nombreArchivoUtf8(req.file?.originalname);
   const pdfMime: string | undefined   = req.file?.mimetype;
   const pdfSize: number | undefined   = req.file?.size;
 
@@ -408,7 +409,7 @@ export async function updatePDF(req: Request, res: Response) {
     where: { id },
     data: {
       pdf_data:      req.file.buffer,
-      pdf_nombre:    req.file.originalname,
+      pdf_nombre:    nombreArchivoUtf8(req.file.originalname),
       pdf_mime_type: req.file.mimetype,
       pdf_tamanio:   req.file.size,
       updated_by:    req.user!.id,

@@ -7,6 +7,7 @@ import { recalcularSaldoCCC } from '../lib/recalcularSaldoCCC';
 import { registrarAuditoria } from '../lib/auditoria';
 import { withTenant } from '../lib/tenant';
 import { EMPRESAS } from '../lib/empresasConstants';
+import { nombreArchivoUtf8 } from '../lib/nombreArchivo';
 
 // ── Multer (documento adjunto — PDF o foto de comprobante) ────────────────────
 
@@ -384,7 +385,7 @@ export async function createMovimiento(req: Request, res: Response) {
         factura_id:  d.factura_id ?? null,
         evento_id:   d.evento_id  ?? null,
         documento_data:    req.file?.buffer       ?? null,
-        documento_nombre:  req.file?.originalname ?? null,
+        documento_nombre:  nombreArchivoUtf8(req.file?.originalname) ?? null,
         documento_mime:    req.file?.mimetype     ?? null,
         documento_tamanio: req.file?.size         ?? null,
         created_by: req.user!.id,
@@ -537,7 +538,7 @@ export async function updateDocumento(req: Request, res: Response) {
     where: { id },
     data: {
       documento_data:    req.file.buffer,
-      documento_nombre:  req.file.originalname,
+      documento_nombre:  nombreArchivoUtf8(req.file.originalname),
       documento_mime:    req.file.mimetype,
       documento_tamanio: req.file.size,
       updated_by:        req.user!.id,

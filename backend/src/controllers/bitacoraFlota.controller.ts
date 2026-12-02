@@ -10,6 +10,7 @@ import {
   type ParseoFlota, type ViajeFlotaConsolidado,
 } from '../lib/bitacoraFlotaImporter';
 import { parseFechaUTC, calcularDiaSemana } from './bitacoraViajes.controller';
+import { nombreArchivoUtf8 } from '../lib/nombreArchivo';
 
 // Bitácora de viajes de camiones (planillas de campo de Flor, DOS57).
 // Comparte la tabla BitacoraViaje con la bitácora de viáticos de RRHH pero
@@ -411,7 +412,7 @@ export async function importarBitacoraViajesFlota(req: Request, res: Response) {
         }
         await registrarAuditoria({
           usuarioId: userId, empresaId, accion: 'CREATE', entidad: 'BitacoraViaje',
-          descripcion: `Importó planilla de viajes de camiones (${req.file!.originalname}) — ${creados} creados, ${actualizados} actualizados`,
+          descripcion: `Importó planilla de viajes de camiones (${nombreArchivoUtf8(req.file!.originalname)}) — ${creados} creados, ${actualizados} actualizados`,
           ip: req.ip, tx: tx as any,
         });
       }, { timeout: 120_000, maxWait: 10_000 });

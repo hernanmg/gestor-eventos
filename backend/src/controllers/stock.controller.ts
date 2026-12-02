@@ -8,6 +8,7 @@ import { withTenant } from '../lib/tenant';
 import { EMPRESAS } from '../lib/empresasConstants';
 import { efectoCruces } from '../lib/cruceMaterial';
 import type { UbicacionStock, EstadoAsignacion, OrigenTransfer, Prisma } from '@prisma/client';
+import { nombreArchivoUtf8 } from '../lib/nombreArchivo';
 
 // ── Schemas ───────────────────────────────────────────────────────────────────
 
@@ -315,7 +316,7 @@ export async function importarFoto(req: Request, res: Response) {
     where: { id },
     data: {
       foto_data:   req.file.buffer,
-      foto_nombre: req.file.originalname,
+      foto_nombre: nombreArchivoUtf8(req.file.originalname),
       foto_mime:   req.file.mimetype,
       updated_by:  req.user!.id,
     },
@@ -334,7 +335,7 @@ export async function getFoto(req: Request, res: Response) {
   if (!producto.foto_data) { res.status(404).json({ error: 'Este producto no tiene foto' }); return; }
 
   res.setHeader('Content-Type', producto.foto_mime ?? 'application/octet-stream');
-  res.setHeader('Content-Disposition', `inline; filename="${producto.foto_nombre ?? 'foto'}"`);
+  res.setHeader('Content-Disposition', `inline; filename="${encodeURIComponent(producto.foto_nombre ?? 'foto')}"`);
   res.send(Buffer.from(producto.foto_data));
 }
 

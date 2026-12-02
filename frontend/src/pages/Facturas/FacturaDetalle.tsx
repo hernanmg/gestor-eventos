@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import ArchivosPanel from '@/components/archivos/ArchivosPanel';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import {
   ArrowLeft, FileText, Plus, Trash2, AlertTriangle,
@@ -402,6 +403,10 @@ export default function FacturaDetalle() {
           </div>
 
           <OrdenCompraFactura factura={factura} />
+
+          <div className="bg-card border border-border rounded-lg p-4">
+            <ArchivosPanel ambito="FACTURA" entidadId={factura.id} titulo="Otros archivos" compacto />
+          </div>
 
           {(factura.ordenesPago?.length ?? 0) > 0 && (
             <div className="bg-card border border-border rounded-lg p-4 text-sm space-y-1">

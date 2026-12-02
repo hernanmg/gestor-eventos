@@ -9,6 +9,7 @@ import {
   calcularConteo, esDomingoTrabajado,
 } from '../lib/presentismoCalculo';
 import { parsePlanillaPresentismo, aplicarPlanillaPresentismo } from '../lib/presentismoPlanillaImporter';
+import { nombreArchivoUtf8 } from '../lib/nombreArchivo';
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -559,7 +560,7 @@ export async function importarPlanilla(req: Request, res: Response) {
   if (!dryRun) {
     await registrarAuditoria({
       usuarioId: req.user!.id, empresaId: req.empresaId, accion: 'IMPORT', entidad: 'RegistroAsistencia',
-      descripcion: `Importó planilla de presentismo (${req.file.originalname}) — ${resultado.creados} registros nuevos, ${resultado.actualizados} actualizados`,
+      descripcion: `Importó planilla de presentismo (${nombreArchivoUtf8(req.file.originalname)}) — ${resultado.creados} registros nuevos, ${resultado.actualizados} actualizados`,
       ip: req.ip, tx: prisma as any,
     });
   }
